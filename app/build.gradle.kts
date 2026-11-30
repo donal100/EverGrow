@@ -23,8 +23,8 @@ android {
         applicationId = "com.niki914.zafiro.evergrow"
         minSdk = 26
         targetSdk = 34
-        versionName = "1.8.27"
-        versionCode = 40
+        versionName = "1.8.28"
+        versionCode = 41
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {
