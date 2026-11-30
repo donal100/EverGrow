@@ -154,6 +154,7 @@ class ChessPickerActivity : Activity() {
         bar2.addView(button("\u2328 FEN") { fenDialog() })
         bar2.addView(button("\u21bb Widget") { currentGame()?.let { analyseForWidget(it) } })
         bar2.addView(button("\u21ba Reset") { currentGame()?.let { resetSim(it) } })
+        bar2.addView(button("\u2421 Clear") { confirmClearCache() })
         bar2.addView(button("\u2715 Close") { finish() })
         root.addView(bar2)
     }
@@ -578,6 +579,47 @@ class ChessPickerActivity : Activity() {
         bv.from = null
         bv.to = null
         bv.invalidate()
+    }
+
+    /** Wipes everything this screen keeps on disk: sessions, the evaluation cache and the widget line. */
+    private fun confirmClearCache() {
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Clear cached chess data?")
+            .setMessage("Removes the saved session, the engine's evaluation cache and the board on the widget. " +
+                    "Your games on chess.com are untouched.")
+            .setPositiveButton("Clear") { _, _ -> clearCache() }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun clearCache() {
+        var removed = 0
+        val dir = File(filesDir, "chess")
+        val keep = setOf("picker_state.json", "eval_cache.json", "line.json")
+        try {
+            dir.listFiles()?.forEach { f ->
+                if (f.isFile && (f.name in keep || f.name.endsWith(".json"))) {
+                    if (f.delete()) removed++
+                }
+            }
+        } catch (_: Throwable) {
+        }
+        sims.clear()
+        games = emptyList()
+        index = 0
+        simFen = ""
+        simMe = "white"
+        showingList = false
+        boardView = null
+        holder.removeAllViews()
+        coachView.text = ""
+        askInput.setText("")
+        headerTitle.text = "Cleared"
+        setStatus("Cache cleared \u00b7 " + removed + " files removed \u00b7 \u27f3 reloads your games")
+        try {
+            ChessWidgetProvider.refresh(this)
+        } catch (_: Throwable) {
+        }
     }
 
     private fun resetSim(game: Game) {
