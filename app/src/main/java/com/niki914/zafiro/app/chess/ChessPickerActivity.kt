@@ -52,6 +52,7 @@ class ChessPickerActivity : Activity() {
     private var explainBusy = false
     private var simMe = "white"
     private val LLM_MODEL = "qwen"   // "kimi" also wired up in chess_llm_move.py
+    private var checksView: TextView? = null
     private var simFen = ""
     private val sims = HashMap<String, SimState>()
     /** Opponents seen so far — needed to find games that are waiting on them. */
@@ -153,6 +154,13 @@ class ChessPickerActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
+        checksView = button("\u2713 Checks") { toggleChecksToggle() }
+        bar2.addView(checksView)
+        Thread {
+            val cs = runCatching { py("chess_pick.checks_status()") }.getOrNull()
+            val on = cs?.optBoolean("checks", true) ?: true
+            ui.post { checksView?.text = if (on) "\u2713 Checks" else "\u2717 Checks" }
+        }.start()
         bar2.addView(button("\u2328 FEN") { fenDialog() })
         bar2.addView(button("\u21bb Widget") { currentGame()?.let { analyseForWidget(it) } })
         bar2.addView(button("\u21ba Reset") { currentGame()?.let { resetSim(it) } })
@@ -940,6 +948,24 @@ class ChessPickerActivity : Activity() {
                 )
                 ChessWidgetProvider.refresh(this)
                 saveState()
+            }
+        }.start()
+    }
+
+    // ------------------------------------------------------- engine checks --
+
+    private fun toggleChecksToggle() {
+        Thread {
+            val r = runCatching { py("chess_pick.toggle_checks()") }.getOrNull()
+            ui.post {
+                if (r == null || !r.optBoolean("ok")) {
+                    setStatus("checks: " + (r?.optString("error") ?: "?"))
+                    return@post
+                }
+                val on = r.optBoolean("checks", true)
+                checksView?.text = if (on) "\u2713 Checks" else "\u2717 Checks"
+                setStatus(if (on) "Engine checks on \u00b7 your moves are rated"
+                          else "Engine checks off \u00b7 free play, your moves are not rated")
             }
         }.start()
     }
