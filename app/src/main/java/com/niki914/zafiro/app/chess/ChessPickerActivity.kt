@@ -163,8 +163,6 @@ class ChessPickerActivity : Activity() {
             val on = cs?.optBoolean("checks", true) ?: true
             ui.post { checksView?.text = if (on) "\u2713 Checks" else "\u2717 Checks"; checksOn = on }
         }.start()
-        bar2.addView(button("\u2328 FEN") { fenDialog() })
-        bar2.addView(button("\u21bb Widget") { currentGame()?.let { analyseForWidget(it) } })
         bar2.addView(button("\u21ba Reset") { currentGame()?.let { resetSim(it) } })
         bar2.addView(button("\u2421 Clear") { confirmClearCache() })
         bar2.addView(button("\u2715 Close") { finish() })
