@@ -53,6 +53,8 @@ class ChessPickerActivity : Activity() {
     private var simMe = "white"
     private val LLM_MODEL = "qwen"   // "kimi" also wired up in chess_llm_move.py
     private var checksView: TextView? = null
+    private var checksOn = true
+    private val START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
     private var simFen = ""
     private val sims = HashMap<String, SimState>()
     /** Opponents seen so far — needed to find games that are waiting on them. */
@@ -159,7 +161,7 @@ class ChessPickerActivity : Activity() {
         Thread {
             val cs = runCatching { py("chess_pick.checks_status()") }.getOrNull()
             val on = cs?.optBoolean("checks", true) ?: true
-            ui.post { checksView?.text = if (on) "\u2713 Checks" else "\u2717 Checks" }
+            ui.post { checksView?.text = if (on) "\u2713 Checks" else "\u2717 Checks"; checksOn = on }
         }.start()
         bar2.addView(button("\u2328 FEN") { fenDialog() })
         bar2.addView(button("\u21bb Widget") { currentGame()?.let { analyseForWidget(it) } })
@@ -218,6 +220,7 @@ class ChessPickerActivity : Activity() {
             val o = JSONObject()
             o.put("index", index)
             o.put("simMe", simMe)
+            o.put("checks", checksOn)
             o.put("fen", simFen)
             o.put("status", statusView.text.toString())
             o.put("coach", coachView.text.toString())
@@ -272,6 +275,7 @@ class ChessPickerActivity : Activity() {
             index = o.optInt("index", 0).coerceIn(0, games.size - 1)
             simMe = o.optString("simMe", games[index].colour)
             simFen = o.optString("fen", "")
+            checksOn = o.optBoolean("checks", true)
             val simsObj = o.optJSONObject("sims") ?: JSONObject()
             sims.clear()
             for (id in simsObj.keys()) {
@@ -523,10 +527,15 @@ class ChessPickerActivity : Activity() {
                 saveState()
                 return
             }
-            // never ask chess.com about a position that is not a game
+            // nothing loaded: start a fresh game rather than an empty board
+            sims[ADHOC] = SimState(START_FEN)
+            simMe = game.colour
+            simFen = START_FEN
             showingList = false
             headerTitle.text = "Ad-hoc \u00b7 " + game.colour
-            setStatus("Ad-hoc position is empty \u2014 load one with \u2328 FEN")
+            showBoard()
+            setStatus("New game \u00b7 you are " + game.colour + " \u00b7 tap \u265e LLM for its reply")
+            saveState()
             return
         }
         headerTitle.text = "vs " + game.opponent + " \u00b7 " + game.colour +
@@ -963,6 +972,7 @@ class ChessPickerActivity : Activity() {
                     return@post
                 }
                 val on = r.optBoolean("checks", true)
+                checksOn = on
                 checksView?.text = if (on) "\u2713 Checks" else "\u2717 Checks"
                 setStatus(if (on) "Engine checks on \u00b7 your moves are rated"
                           else "Engine checks off \u00b7 free play, your moves are not rated")
