@@ -51,6 +51,7 @@ class ChessPickerActivity : Activity() {
     private var lastPayload: JSONObject? = null
     private var explainBusy = false
     private var simMe = "white"
+    private val LLM_MODEL = "qwen"   // "kimi" also wired up in chess_llm_move.py
     private var simFen = ""
     private val sims = HashMap<String, SimState>()
     /** Opponents seen so far — needed to find games that are waiting on them. */
@@ -145,6 +146,7 @@ class ChessPickerActivity : Activity() {
         bar1.addView(button("\u25c0 Back") { backMove() })
         bar1.addView(button("\u25b6 Next") { nextReply() })
         bar1.addView(button("\ud83e\udd16 Why") { explainCurrent() })
+        bar1.addView(button("\u265e LLM") { llmReply() })
         root.addView(bar1)
 
         val bar2 = LinearLayout(this).apply {
@@ -937,6 +939,60 @@ class ChessPickerActivity : Activity() {
                             r.optString("best") + " \u00b7 " + r.optString("source")
                 )
                 ChessWidgetProvider.refresh(this)
+                saveState()
+            }
+        }.start()
+    }
+
+    // ------------------------------------------------------------- LLM move --
+
+    private fun llmReply() {
+        val game = currentGame() ?: return
+        val bv = boardView ?: return
+        if (busy) return
+        if (simFen.isBlank()) {
+            setStatus("Nothing to play")
+            return
+        }
+        busy = true
+        bv.enabledTaps = false
+        setStatus("LLM (" + LLM_MODEL + ") thinking\u2026")
+        Thread {
+            val outcome = runCatching {
+                py("chess_pick.sim_reply_llm('" + simFen + "','" + simMe + "','" + LLM_MODEL + "')")
+            }
+            ui.post {
+                busy = false
+                val r = outcome.getOrNull()
+                if (r == null || !r.optBoolean("ok")) {
+                    setStatus("LLM: " + (r?.optString("error") ?: outcome.exceptionOrNull()?.message ?: "?"))
+                    bv.enabledTaps = true
+                    return@post
+                }
+                val fenBefore = simFen
+                val nextFen = r.optString("fen_after")
+                if (nextFen.isNotBlank() && nextFen != fenBefore) {
+                    sims[game.id]?.history?.add(fenBefore)
+                    simFen = nextFen
+                    sims[game.id]?.fen = nextFen
+                }
+                bv.flip = simMe == "black"
+                bv.board = BoardPainter.parseFen(simFen)
+                bv.turn = r.optString("turn", simMe)
+                val uci = r.optString("uci")
+                if (uci.length >= 4) {
+                    bv.from = BoardPainter.sq(uci.substring(0, 2))
+                    bv.to = BoardPainter.sq(uci.substring(2, 4))
+                }
+                bv.enabledTaps = !(r.optBoolean("checkmate") || r.optBoolean("stalemate"))
+                val tail = when {
+                    r.optBoolean("checkmate") -> " \u00b7 checkmate"
+                    r.optBoolean("stalemate") -> " \u00b7 stalemate"
+                    r.optBoolean("fallback") -> " \u00b7 engine fallback"
+                    else -> ""
+                }
+                setStatus("LLM (" + r.optString("model") + ") played " + r.optString("san") +
+                    " \u00b7 " + r.optDouble("seconds", 0.0) + "s" + tail)
                 saveState()
             }
         }.start()
