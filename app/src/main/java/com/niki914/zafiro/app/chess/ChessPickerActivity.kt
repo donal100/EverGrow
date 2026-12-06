@@ -965,8 +965,17 @@ class ChessPickerActivity : Activity() {
                 busy = false
                 val r = outcome.getOrNull()
                 if (r == null || !r.optBoolean("ok")) {
-                    setStatus("LLM: " + (r?.optString("error") ?: outcome.exceptionOrNull()?.message ?: "?"))
-                    bv.enabledTaps = true
+                    if (r != null && r.optBoolean("forfeit")) {
+                        // an illegal move is a loss, not a retry
+                        setStatus(r.optString("error", "LLM forfeits") + " \u00b7 GAME OVER")
+                        coachView.text = "LLM lost on time-violation rules: it answered with \"" +
+                            r.optString("raw", "?") + "\", which is not a legal move."
+                        bv.enabledTaps = false
+                        saveState()
+                    } else {
+                        setStatus("LLM: " + (r?.optString("error") ?: outcome.exceptionOrNull()?.message ?: "?"))
+                        bv.enabledTaps = true
+                    }
                     return@post
                 }
                 val fenBefore = simFen
