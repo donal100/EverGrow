@@ -686,22 +686,30 @@ class ChessPickerActivity : Activity() {
                 val tail = when {
                     r.optBoolean("checkmate") -> " \u00b7 checkmate"
                     r.optBoolean("stalemate") -> " \u00b7 stalemate"
-                    else -> " \u00b7 move the other side, or tap Next for the engine"
+                    else -> " \u00b7 move the other side, or tap \u265e LLM"
                 }
-                setStatus(
-                    san + mark + " \u00b7 " + labelText + fmtLoss(lossPct) + " \u00b7 " +
-                            fmtOdds(r.optDouble("odds_before", Double.NaN)) + " \u2192 " +
-                            fmtOdds(r.optDouble("odds_after", Double.NaN)) + tail
-                )
+                // checks off => the engine never ran, so there is no verdict and no odds
+                val checked = r.optBoolean("checked", true)
+                val ob = r.optDouble("odds_before", Double.NaN)
+                val oa = r.optDouble("odds_after", Double.NaN)
+                if (checked) {
+                    setStatus(
+                        san + mark + " \u00b7 " + labelText + fmtLoss(lossPct) + " \u00b7 " +
+                                fmtOdds(ob) + " \u2192 " + fmtOdds(oa) + tail
+                    )
+                } else {
+                    setStatus(san + tail)
+                }
                 lastPayload = org.json.JSONObject().apply {
                     put("fen_before", fenArg)
                     put("move", san)
                     put("best", r.optString("best_san", r.optString("best")))
                     put("label", labelText)
                     put("mark", mark)
+                    put("checked", checked)
                     if (!lossPct.isNaN()) put("loss_pct", lossPct)
-                    put("odds_before", r.optDouble("odds_before", Double.NaN))
-                    put("odds_after", r.optDouble("odds_after", Double.NaN))
+                    if (!ob.isNaN()) put("odds_before", ob)   // JSONObject rejects NaN
+                    if (!oa.isNaN()) put("odds_after", oa)
                     put("side", simMe)
                     put("mover", "you")
                 }
