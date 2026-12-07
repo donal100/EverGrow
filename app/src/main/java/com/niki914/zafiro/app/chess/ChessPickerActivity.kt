@@ -708,6 +708,8 @@ class ChessPickerActivity : Activity() {
                     )
                 } else {
                     setStatus(san + tail)
+                    // the bot owes us a move; the HTTP runs in Kotlin, never in the worker
+                    if (r.optBoolean("needs_llm")) runLlmThenApply(fenArg, game.id)
                 }
                 lastPayload = org.json.JSONObject().apply {
                     put("fen_before", fenArg)
@@ -1008,63 +1010,120 @@ class ChessPickerActivity : Activity() {
 
     private fun llmReply() {
         val game = currentGame() ?: return
-        val bv = boardView ?: return
+        if (boardView == null) return
         if (busy) return
         if (simFen.isBlank()) {
             setStatus("Nothing to play")
             return
         }
+        runLlmThenApply(simFen, game.id)
+    }
+
+    /**
+     * Ask the model for a move and put it on the board.
+     *
+     * The HTTP happens here, not in Python: Chaquopy kills the :python worker whenever a single
+     * call blocks for about a minute, which is exactly how long a reasoning model takes on a
+     * hard position. Python still decides the request shape and validates the reply.
+     */
+    private fun runLlmThenApply(fenBefore: String, gameId: String) {
+        val bv = boardView ?: return
         busy = true
         bv.enabledTaps = false
         setStatus("LLM (" + driverName() + ") thinking\u2026")
         Thread {
+            val started = System.currentTimeMillis()
             val outcome = runCatching {
-                py("chess_pick.sim_reply_llm('" + simFen + "','" + simMe + "','" + LLM_MODEL + "')")
+                val r = askModel(simFen, simMe, LLM_MODEL)
+                r?.put("seconds", (System.currentTimeMillis() - started) / 1000.0)
+                r
             }
             ui.post {
                 busy = false
-                val r = outcome.getOrNull()
-                if (r == null || !r.optBoolean("ok")) {
-                    if (r != null && r.optBoolean("forfeit")) {
-                        // an illegal move is a loss, not a retry
-                        setStatus(r.optString("error", "LLM forfeits") + " \u00b7 GAME OVER")
-                        coachView.text = "LLM lost on time-violation rules: it answered with \"" +
-                            r.optString("raw", "?") + "\", which is not a legal move."
-                        bv.enabledTaps = false
-                        saveState()
-                    } else {
-                        setStatus("LLM: " + (r?.optString("error") ?: outcome.exceptionOrNull()?.message ?: "?"))
-                        bv.enabledTaps = true
-                    }
-                    return@post
-                }
-                val fenBefore = simFen
-                val nextFen = r.optString("fen_after")
-                if (nextFen.isNotBlank() && nextFen != fenBefore) {
-                    sims[game.id]?.history?.add(fenBefore)
-                    simFen = nextFen
-                    sims[game.id]?.fen = nextFen
-                }
-                bv.flip = simMe == "black"
-                bv.board = BoardPainter.parseFen(simFen)
-                bv.turn = r.optString("turn", simMe)
-                val uci = r.optString("uci")
-                if (uci.length >= 4) {
-                    bv.from = BoardPainter.sq(uci.substring(0, 2))
-                    bv.to = BoardPainter.sq(uci.substring(2, 4))
-                }
-                bv.enabledTaps = !(r.optBoolean("checkmate") || r.optBoolean("stalemate"))
-                val tail = when {
-                    r.optBoolean("checkmate") -> " \u00b7 checkmate"
-                    r.optBoolean("stalemate") -> " \u00b7 stalemate"
-                    r.optBoolean("fallback") -> " \u00b7 engine fallback"
-                    else -> ""
-                }
-                setStatus("LLM (" + r.optString("model") + ") played " + r.optString("san") +
-                    " \u00b7 " + r.optDouble("seconds", 0.0) + "s" + tail)
-                saveState()
+                applyLlmOutcome(outcome.getOrNull(), outcome.exceptionOrNull()?.message, fenBefore, gameId)
             }
         }.start()
+    }
+
+    private fun applyLlmOutcome(r: JSONObject?, failure: String?, fenBefore: String, gameId: String) {
+        val bv = boardView ?: return
+        if (r == null || !r.optBoolean("ok")) {
+            if (r != null && r.optBoolean("forfeit")) {
+                // an illegal move is a loss, not a retry
+                setStatus(r.optString("error", "LLM forfeits") + " \u00b7 GAME OVER")
+                coachView.text = "LLM lost on time-violation rules: it answered with \"" +
+                    r.optString("raw", "?") + "\", which is not a legal move."
+                bv.enabledTaps = false
+                saveState()
+            } else {
+                setStatus("LLM: " + (r?.optString("error") ?: failure ?: "?"))
+                bv.enabledTaps = true
+            }
+            return
+        }
+        val nextFen = r.optString("fen_after")
+        if (nextFen.isNotBlank() && nextFen != fenBefore) {
+            sims[gameId]?.history?.add(fenBefore)
+            simFen = nextFen
+            sims[gameId]?.fen = nextFen
+        }
+        bv.flip = simMe == "black"
+        bv.board = BoardPainter.parseFen(simFen)
+        bv.turn = r.optString("turn", simMe)
+        val uci = r.optString("uci")
+        if (uci.length >= 4) {
+            bv.from = BoardPainter.sq(uci.substring(0, 2))
+            bv.to = BoardPainter.sq(uci.substring(2, 4))
+        }
+        bv.enabledTaps = !(r.optBoolean("checkmate") || r.optBoolean("stalemate"))
+        val tail = when {
+            r.optBoolean("checkmate") -> " \u00b7 checkmate"
+            r.optBoolean("stalemate") -> " \u00b7 stalemate"
+            else -> ""
+        }
+        val secs = r.optDouble("seconds", 0.0)
+        setStatus("LLM (" + r.optString("model") + ") played " + r.optString("san") +
+            (if (secs > 0) " \u00b7 " + String.format("%.1f", secs) + "s" else "") + tail)
+        saveState()
+    }
+
+    /** POST the request Python described, then hand the raw answer back to Python. */
+    private fun askModel(fen: String, me: String, model: String): JSONObject? {
+        val req = py("chess_pick.llm_request('" + fen + "','" + me + "','" + model + "')")
+            ?: return null
+        if (!req.optBoolean("ok")) return req
+        val raw = try {
+            postJsonLong(req.optString("url"), req.optJSONObject("headers"), req.optString("body"),
+                readTimeoutMs = 300_000)
+        } catch (e: Exception) {
+            "{\"error\":{\"message\":\"" + (e.message ?: "network error").replace("\"", "'") + "\"}}"
+        }
+        val f = File(filesDir, "llm_last_response.json")
+        try {
+            f.writeText(raw)
+        } catch (e: Exception) {
+            return null
+        }
+        return py("chess_pick.llm_apply('" + fen + "','" + me + "','" + model + "','" + f.absolutePath + "')")
+    }
+
+    private fun postJsonLong(url: String, headers: JSONObject?, body: String,
+                             connectTimeoutMs: Int = 30_000, readTimeoutMs: Int = 300_000): String {
+        val conn = URL(url).openConnection() as HttpURLConnection
+        return try {
+            conn.requestMethod = "POST"
+            conn.connectTimeout = connectTimeoutMs
+            conn.readTimeout = readTimeoutMs
+            conn.doOutput = true
+            conn.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            headers?.keys()?.forEach { k -> conn.setRequestProperty(k, headers.optString(k)) }
+            conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+            val code = conn.responseCode
+            val stream = if (code in 200..299) conn.inputStream else (conn.errorStream ?: conn.inputStream)
+            stream.bufferedReader().use { it.readText() }
+        } finally {
+            conn.disconnect()
+        }
     }
 
     // --------------------------------------------------------------- coach --
