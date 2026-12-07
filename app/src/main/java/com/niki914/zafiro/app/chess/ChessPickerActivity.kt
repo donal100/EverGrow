@@ -652,7 +652,7 @@ class ChessPickerActivity : Activity() {
         busy = true
         bv.enabledTaps = false
         coachView.text = ""
-        setStatus("Checking " + from + "\u2192" + to + "\u2026")
+        setStatus((if (checksOn) "Checking " else "astra is thinking") + " " + from + "\u2192" + to + "\u2026")
         Thread {
             val outcome = runCatching {
                 py("chess_pick.sim_move('" + fenArg + "','" + from + "','" + to + "','" + simMe + "')")
@@ -676,7 +676,7 @@ class ChessPickerActivity : Activity() {
                 bv.turn = r.optString("turn", simMe)
                 bv.from = BoardPainter.sq(from)
                 bv.to = BoardPainter.sq(to)
-                val over = r.optBoolean("checkmate") || r.optBoolean("stalemate")
+                val over = r.optBoolean("checkmate") || r.optBoolean("stalemate") || r.optBoolean("forfeit")
                 // either colour's move is fine from here: the board follows the side to move
                 bv.enabledTaps = !over
                 val san = r.optString("san")
@@ -686,6 +686,8 @@ class ChessPickerActivity : Activity() {
                 val tail = when {
                     r.optBoolean("checkmate") -> " \u00b7 checkmate"
                     r.optBoolean("stalemate") -> " \u00b7 stalemate"
+                    r.optString("reply").isNotBlank() -> " \u00b7 your move"
+                    r.optBoolean("forfeit") -> " \u00b7 Reset to play again"
                     else -> " \u00b7 move the other side, or tap \u265e LLM"
                 }
                 // checks off => the engine never ran, so there is no verdict and no odds
@@ -758,7 +760,7 @@ class ChessPickerActivity : Activity() {
                     bv.from = BoardPainter.sq(uci.substring(0, 2))
                     bv.to = BoardPainter.sq(uci.substring(2, 4))
                 }
-                val over = r.optBoolean("checkmate") || r.optBoolean("stalemate")
+                val over = r.optBoolean("checkmate") || r.optBoolean("stalemate") || r.optBoolean("forfeit")
                 bv.enabledTaps = !over
                 val tail = when {
                     r.optBoolean("checkmate") -> " \u00b7 checkmate"
