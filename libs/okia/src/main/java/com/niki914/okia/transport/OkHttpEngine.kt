@@ -55,9 +55,35 @@ class OkHttpEngine(
     // ponytail: 解析失败静默回退直连——okia 模块无 Logger，UI 层已有 URI 校验兜底
     private val proxy = AtomicReference(parseProxy(proxyUrl))
 
+    init {
+        installProxyAuth(proxyUrl)
+    }
+
     /** 热更新代理：空串 = 直连；解析失败回退直连。对后续连接立即生效。 */
     fun updateProxy(proxyUrl: String) {
         proxy.set(parseProxy(proxyUrl))
+        installProxyAuth(proxyUrl)
+    }
+
+    /**
+     * SOCKS5 用户名/密码：OkHttp 走 [java.net.Socket] + Proxy.Type.SOCKS 连接，凭据由 JVM 的
+     * 全局 [java.net.Authenticator] 提供——OkHttp 没有对应钩子，所以这里装上。URL 里的
+     * userinfo（socks5://user:pass@host:port）之前被 URI 解析后丢弃，导致需要认证的
+     * SOCKS 服务器一律握手失败。只对 PROXY 类请求返回凭据，不干扰其它认证。
+     */
+    private fun installProxyAuth(url: String) {
+        val info = runCatching { URI(url.trim()).userInfo }.getOrNull()
+        if (info.isNullOrEmpty()) return
+        val user = info.substringBefore(':')
+        val pass = info.substringAfter(':', "")
+        if (user.isEmpty()) return
+        runCatching {
+            java.net.Authenticator.setDefault(object : java.net.Authenticator() {
+                override fun getPasswordAuthentication(): java.net.PasswordAuthentication? =
+                    if (requestorType == RequestorType.PROXY)
+                        java.net.PasswordAuthentication(user, pass.toCharArray()) else null
+            })
+        }
     }
 
     private fun parseProxy(url: String): Proxy? {
