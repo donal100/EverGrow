@@ -674,8 +674,15 @@ class ChessPickerActivity : Activity() {
                 bv.flip = simMe == "black"
                 bv.board = BoardPainter.parseFen(simFen)
                 bv.turn = r.optString("turn", simMe)
-                bv.from = BoardPainter.sq(from)
-                bv.to = BoardPainter.sq(to)
+                // the last move actually played on the board is the LLM's reply when there is one
+                val replyUci = r.optString("reply_uci", "")
+                if (replyUci.length >= 4) {
+                    bv.from = BoardPainter.sq(replyUci.substring(0, 2))
+                    bv.to = BoardPainter.sq(replyUci.substring(2, 4))
+                } else {
+                    bv.from = BoardPainter.sq(from)
+                    bv.to = BoardPainter.sq(to)
+                }
                 val over = r.optBoolean("checkmate") || r.optBoolean("stalemate") || r.optBoolean("forfeit")
                 // either colour's move is fine from here: the board follows the side to move
                 bv.enabledTaps = !over
