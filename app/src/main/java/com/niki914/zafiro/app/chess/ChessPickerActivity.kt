@@ -997,6 +997,15 @@ class ChessPickerActivity : Activity() {
 
     // ------------------------------------------------------------- LLM move --
 
+    /** The model that will actually answer: settings/chess_llm.json may point the
+     *  "qwen" route at something else (e.g. openai/gpt-6.2-astra). */
+    private fun driverName(): String = try {
+        val f = java.io.File(filesDir, "settings/chess_llm.json")
+        org.json.JSONObject(f.readText()).optString("driver", "qwen").ifBlank { "qwen" }
+    } catch (e: Exception) {
+        "qwen"
+    }
+
     private fun llmReply() {
         val game = currentGame() ?: return
         val bv = boardView ?: return
@@ -1007,7 +1016,7 @@ class ChessPickerActivity : Activity() {
         }
         busy = true
         bv.enabledTaps = false
-        setStatus("LLM (" + LLM_MODEL + ") thinking\u2026")
+        setStatus("LLM (" + driverName() + ") thinking\u2026")
         Thread {
             val outcome = runCatching {
                 py("chess_pick.sim_reply_llm('" + simFen + "','" + simMe + "','" + LLM_MODEL + "')")
