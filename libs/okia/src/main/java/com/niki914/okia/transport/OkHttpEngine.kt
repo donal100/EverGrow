@@ -79,9 +79,10 @@ class OkHttpEngine(
         if (user.isEmpty()) return
         runCatching {
             java.net.Authenticator.setDefault(object : java.net.Authenticator() {
-                override fun getPasswordAuthentication(): java.net.PasswordAuthentication? =
-                    if (requestorType == RequestorType.PROXY)
-                        java.net.PasswordAuthentication(user, pass.toCharArray()) else null
+                // Android 的 SOCKS 实现调用这里时 requestorType 可能是 null——按 PROXY 过滤会让
+                // 凭据落空，JDK 随后拿系统属性 user.name（zygote 里是 "root"）去认证，必然失败。
+                override fun getPasswordAuthentication(): java.net.PasswordAuthentication =
+                    java.net.PasswordAuthentication(user, pass.toCharArray())
             })
         }
     }
