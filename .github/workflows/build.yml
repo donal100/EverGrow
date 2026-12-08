@@ -80,7 +80,6 @@ jobs:
         run: ./gradlew assembleDebug --stacktrace --no-daemon
 
       - name: Upload APK
-        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: evergrow-debug-apk
@@ -89,13 +88,16 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+      - name: Unit tests
+        run: ./gradlew testDebugUnitTest --stacktrace --no-daemon
+
       - name: Publish APK to rolling release
         # Why this exists: Actions artifacts are served from Azure Blob Storage, which
         # measured ~355 KB/s from the phone while codeload.github.com did 2.4-3.5 MB/s
         # in the same minute, and long transfers to it drop mid-stream. A release asset
         # comes off GitHub's normal CDN and gives a stable, guessable URL, so pulling an
         # update no longer needs the artifact API + signed-redirect dance.
-        if: github.event_name != 'pull_request'
+        if: success() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -113,8 +115,3 @@ jobs:
             --prerelease
           gh release upload "$TAG" evergrow-debug.apk --clobber
           echo "asset: https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/evergrow-debug.apk"
-
-      - name: Unit tests
-        run: ./gradlew testDebugUnitTest --stacktrace --no-daemon
-        continue-on-error: true
-

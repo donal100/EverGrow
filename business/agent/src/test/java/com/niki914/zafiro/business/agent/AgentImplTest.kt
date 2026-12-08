@@ -96,7 +96,7 @@ class AgentImplTest {
             nonPersistentAgent.applySessionId(ConversationId("conv-1"))
 
             nonPersistentAgent.engine.compactor = Compactor(
-                summaryGenerator = { _, _ -> "## Goal\nMock summary" }
+                summaryGenerator = { _, _, _ -> "## Goal\nMock summary" }
             )
 
             nonPersistentAgent.updateDraft { it.copy(text = "/compact") }
@@ -152,7 +152,7 @@ class AgentImplTest {
 
             // Generator that fails gracefully
             nonPersistentAgent.engine.compactor = Compactor(
-                summaryGenerator = { _, _ -> throw RuntimeException("Network error during summary") }
+                summaryGenerator = { _, _, _ -> throw RuntimeException("Network error during summary") }
             )
 
             val initialTurnsCount = nonPersistentAgent.conversation.value.turns.size
