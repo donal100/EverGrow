@@ -41,6 +41,10 @@ object Translator {
         .readTimeout(90, TimeUnit.SECONDS)
         .build()
     private val JSON = "application/json".toMediaType()
+    /** 字幕落盘单独一线程：磁盘慢一下不该算进字幕延迟。 */
+    private val subsIo = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+        Thread(r, "caption-subs").apply { isDaemon = true }
+    }
 
     private const val LOG_TAG = "niki914_zafiro_Translator"
     private const val BASE = "https://maas.qwencloudapi.com"
@@ -63,6 +67,20 @@ object Translator {
 
     /** 每次 startRealtime 递增；旧的 socket 回调据此丢弃，避免覆盖新会话状态。 */
     @Volatile private var generation = 0
+
+    /**
+     * 翻译是否在跑：给 [com.niki914.zafiro.app.wakelock.AgentWakeLockController] 用，
+     * 它据此把前台窗口设成常亮 —— 字幕在黑屏上等于没有。
+     */
+    private val _runningFlow = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val runningFlow: kotlinx.coroutines.flow.StateFlow<Boolean> = _runningFlow
+
+    /** voice_tuning.txt 的 translate_screen_on=0 可以关掉常亮。 */
+    private fun screenOnWanted(ctx: Context): Boolean = runCatching {
+        File(ctx.filesDir, "voice_tuning.txt").readLines()
+            .firstOrNull { it.trim().startsWith("translate_screen_on=") }
+            ?.substringAfter("=")?.trim() != "0"
+    }.getOrDefault(true)
 
     @Volatile var state: String = "idle"
     @Volatile private var direction: String = "two-way"
@@ -130,13 +148,17 @@ object Translator {
             while (lines.size > 400) lines.removeAt(0)
             linesVersion++
         }
+        // 直接推给正在显示的那块屏：省掉 250ms 轮询。
+        runCatching { CaptionRender.emit(text) }
         // 字幕同时落盘：屏幕上出现过什么，事后能和录音逐句对照。
-        runCatching {
-            val app = appCtx ?: return@runCatching
-            val dir = File(app.filesDir, "translate_subs").apply { mkdirs() }
-            val day = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
-            val stamp = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date())
-            File(dir, day + ".txt").appendText(stamp + "\t" + text.replace("\n", " ") + "\n")
+        subsIo.execute {
+            runCatching {
+                val app = appCtx ?: return@runCatching
+                val dir = File(app.filesDir, "translate_subs").apply { mkdirs() }
+                val day = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+                val stamp = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date())
+                File(dir, day + ".txt").appendText(stamp + "\t" + text.replace("\n", " ") + "\n")
+            }
         }
     }
 
@@ -151,6 +173,7 @@ object Translator {
         val app = ctx.applicationContext
         appCtx = app
         direction = dir
+        _runningFlow.value = screenOnWanted(app)
         if (speaker == null) speaker = VoiceReplySpeaker(app)
         routing = if (dir == "two-way") "speaker" else AudioRouter.routeToEarphones(app)
         val asr = QwenAsrClient(File(app.filesDir, "qwen_asr_key.txt"))
@@ -177,6 +200,7 @@ object Translator {
         val app = ctx.applicationContext
         appCtx = app
         direction = mode
+        _runningFlow.value = screenOnWanted(app)
         // 双向走外放（两个人都要听见），单向走耳机
         val twoWay = mode == "two-way" || mode == "two-way-yue"
         routing = if (twoWay) "speaker" else AudioRouter.routeToEarphones(app)
@@ -316,6 +340,9 @@ object Translator {
                 app,
                 targetLang = target,
                 onHeard = { heard -> lastHeard = heard },
+                onPartial = { partial ->
+                    if (g == generation) runCatching { CaptionRender.emit(partial) }
+                },
                 onCaption = { text ->
                     if (g == generation) {
                         lastTranslated = text
@@ -436,6 +463,7 @@ object Translator {
         duoStream = null
         live?.stop()
         live = null
+        _runningFlow.value = false
         appCtx?.let { AudioRouter.reset(it) }
         routing = "speaker"
         state = "idle"
