@@ -13,7 +13,7 @@
 ├── .agents/skills/      # SKILLs 真实目录
 ├── .claude/skills/      # .agents/skills 的软链，不用修改这里的文件
 ├── .githooks/           # 提交前坏味道检查；规则、放行、清理方式见其 README.md
-├── app/                 # 主应用：Compose UI、AgentRuntimeService、Xposed 钩子
+├── app/                 # 主应用：Compose UI、AgentRuntimeService
 ├── business/            # 业务核心层（契约与实现分离）
 │   ├── api/             # 业务对外公共契约接口
 │   ├── agent/           # Agent 核心逻辑、会话编排与状态流
@@ -26,8 +26,7 @@
 ├── store/               # Store 持久化、IPC 桥（XIpcBridge）
 ├── ui-kit/              # 共享 Compose 组件、LiquidScreen 壳、导航
 ├── remote-view/         # 跨进程 / 悬浮窗 RemoteView 视图
-├── xposed-api/          # Xposed 事件类型、共享常量（主应用与宿主进程共享）
-├── xposed-runtime/      # Xposed 运行时、Hook 基类
+├── xposed-api/          # 保留自上游的 Android 运行时工具
 └── libs/
     ├── logging/         # 日志库
     ├── okia/            # Okia Agent 运行时基础库
@@ -42,11 +41,9 @@ State 与 Effect 的区别是持久与一次性，分界的判据是「换个时
 
 弹窗最容易误判：触发弹窗是一次动作，但「弹窗开着」是界面当前的样子，重组、旋转、被压栈后回来都要能读到同一个答案，所以它是 State
 
-### 宿主 / Host
+### 独立运行 / Standalone
 
-本项目通过 LSPosed 对 com.heytap.speechassist 等应用做 Hook，将系统语音助手的回答换成 Zafiro Agent 回答，具体实现是通过 Binder + AgentRuntimeService。当前的实现重点是，复杂的数据结构从不穿过 Binder，IPC 传递纯语义数据（Thinking、Tools、Content）。宿主架构采用分层治理：上层 `*Hook`（如 `BreenoHook`）为纯胶水调度层，严禁堆砌反射与类名硬编码
-
-我们把取代原生 agent 的功能称为 takeover / 接管。宿主是比较边缘的业务，在重要决策时，不应该为了宿主的业务而去妥协，应该牺牲宿主
+Evergrow 不接管系统语音助手；Kotlin Agent 在应用内运行。`xposed-api` 保留应用仍使用的共享工具。
 
 ### 主界面 / Home / Compose
 
@@ -100,7 +97,7 @@ AI 对话通常是以 list 的形式存放 messages，同时只会有一个对�
 
 ### IPC
 
-目前来说，agent 的对话功能是限定在主进程之内的，虽然有一个宿主的业务，Agent 相关的调用逻辑依然用 Binder 包裹在主进程之内
+Agent 对话在主进程内运行。
 
 项目通过 Chaquopy 实现 Python 能力支持，在单独的 py 进程中运行代码
 

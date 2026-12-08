@@ -48,11 +48,6 @@ enum class ZafiroSettingsGroup(
         summaryRes = R.string.ui_settings_mcp_service_summary,
         routeSuffix = "mcp-service",
     ),
-    Takeover(
-        titleRes = R.string.ui_settings_takeover,
-        summaryRes = R.string.ui_settings_takeover_summary,
-        routeSuffix = "takeover",
-    ),
     ExecutionRules(
         titleRes = R.string.ui_settings_execution_rules,
         summaryRes = R.string.ui_settings_execution_rules_summary,

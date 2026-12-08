@@ -38,11 +38,6 @@ class RoomConversationStore_Tmp : ConversationStore_Tmp {
         )
     }
 
-    @Deprecated("Dead method: draft has migrated to XRepo global storage.")
-    override suspend fun saveDraft(id: ConversationId, draftText: String) {
-        // no-op: 草稿已改由 XRepo 全局管理
-    }
-
     override suspend fun setLastOpened(id: ConversationId?) {
         XRepo.setLastOpenedConversationId(id?.value.orEmpty())
     }

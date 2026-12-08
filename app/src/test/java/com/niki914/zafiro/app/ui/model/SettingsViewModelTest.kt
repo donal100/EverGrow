@@ -42,7 +42,6 @@ class SettingsViewModelTest {
         )
         assertEquals(
             listOf(
-                ZafiroSettingsGroup.Takeover,
                 ZafiroSettingsGroup.ExecutionRules,
             ),
             state.sections[3].groups,

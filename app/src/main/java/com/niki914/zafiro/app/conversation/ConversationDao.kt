@@ -121,10 +121,6 @@ interface ConversationDao {
     /**
      * 死字段操作（T3 遗留）：保留仅防编译破坏，业务层严禁再调用。草稿已改用 XRepo 全局管理。
      */
-    @Deprecated("Dead method: draft has migrated to XRepo global storage.")
-    @Query("UPDATE conversation SET draft_text = :draftText WHERE id = :conversationId")
-    suspend fun updateDraft(conversationId: String, draftText: String): Int
-
     @Query("DELETE FROM conversation WHERE id = :id")
     suspend fun deleteConversation(id: String): Int
 

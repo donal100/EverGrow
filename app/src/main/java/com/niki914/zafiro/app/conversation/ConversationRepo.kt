@@ -371,11 +371,6 @@ object ConversationRepo {
     /**
      * 死字段操作（T3 遗留）：保留仅防破坏旧调用编译，业务层严禁再调用。草稿已改用 XRepo 全局管理。
      */
-    @Deprecated("Dead method: draft has migrated to XRepo global storage.")
-    suspend fun updateDraft(conversationId: String, draftText: String) {
-        dao().updateDraft(conversationId = conversationId, draftText = draftText)
-    }
-
     suspend fun updateConfigId(conversationId: String, configId: String) {
         dao().updateConfigId(conversationId = conversationId, configId = configId)
     }

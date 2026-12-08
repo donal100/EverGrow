@@ -113,29 +113,9 @@ Zafiro is an open-source intelligent Agent running on Android devices, with [BYO
 - **SSH** - connect to a dev machine or server to execute remote tasks
 - **[Claude Code](https://github.com/anthropics/claude-code)** - issue dev tasks from your phone, executed by a remote Coding Agent
 
-## Voice Assistant Takeover
+## Voice Mode
 
-Inherited from upstream: through the [LSPosed](https://github.com/lsposed/lsposed) framework, the app can take over
-your system voice assistant — wake Breeno or XiaoAi, and the one actually answering is your own agent. You can decide, based on keywords, which requests go to Zafiro and which pass through to the native assistant. After takeover, the assistant retains full Agent capabilities including device control.
-
-> [!NOTE]
-> Taking over the system voice assistant requires **Root + LSPosed**, and currently supports: OPPO - Breeno
->
-> Voice takeover availability may be affected by phone model, system version, voice assistant version, and vendor system restrictions. When your device does not yet support system assistant takeover — as on the Xiaomi this fork is developed against — the
-voice path is Evergrow's own listen mode, which needs neither Root nor LSPosed.
-
-<details>
-<summary>Demos</summary>
-
-<table align="center">
-<tr>
-<td align="center" valign="middle"><img src="https://github.com/niki914/zafiro/blob/main/res/breeno__github_mcp.gif?raw=true" alt="Zafiro voice assistant takeover demo" width="200"/></td>
-<td align="center" valign="middle"><img src="https://github.com/niki914/zafiro/blob/main/res/hyper__intro.gif?raw=true" alt="Zafiro voice assistant takeover demo" width="200"/></td>
-<td align="center" valign="middle"><img src="https://github.com/niki914/zafiro/blob/main/res/breeno__magisk.gif?raw=true" alt="Zafiro voice assistant takeover demo" width="200"/></td>
-</tr>
-</table>
-
-</details>
+Evergrow runs as a standalone Android app. Its built-in listen mode does not require root or LSPosed. System voice-assistant takeover is not supported.
 
 ## Tech Stack
 
@@ -147,7 +127,6 @@ voice path is Evergrow's own listen mode, which needs neither Root nor LSPosed.
 | Liquid Glass       | [Android Liquid Glass](https://github.com/Kyant0/AndroidLiquidGlass) |
 | Agent Runtime  | [Okia](https://github.com/niki914/okia)                              |
 | Python Runtime | [Chaquopy](https://chaquo.com/chaquopy/)                             |
-| System Takeover       | [LSPosed](https://github.com/lsposed/lsposed) + Xposed API           |
 | Terminal / SSH   | [libterm](https://github.com/niki914/libterm)                        |
 | SVG Rendering      | [coil-resvg](https://github.com/hash-sequence/coil-resvg) (resvg)    |
 | G2 Rounded Corners | [Capsule](https://github.com/Kyant0/Capsule)                         |
@@ -187,7 +166,7 @@ keytool -genkeypair -v -keystore my-release.jks \
 
 ```
 ./
-├── app/                 # Main app: Compose UI, AgentRuntimeService, Xposed hooks
+├── app/                 # Main app: Compose UI, AgentRuntimeService
 ├── business/            # Core business layer (separation of contracts and implementations)
 │   ├── api/             # Public business contract interfaces
 │   ├── agent/           # Agent core logic, conversation orchestration & state flow
@@ -200,8 +179,7 @@ keytool -genkeypair -v -keystore my-release.jks \
 ├── store/               # Store persistence, IPC bridge (XIpcBridge)
 ├── ui-kit/              # Shared Compose components, LiquidScreen shell, navigation
 ├── remote-view/         # Cross-process / floating RemoteView components
-├── xposed-api/          # Xposed event types, shared constants (shared by main app and host process)
-├── xposed-runtime/      # Xposed runtime, hook base classes
+├── xposed-api/          # Shared Android runtime utilities retained from upstream
 └── libs/
     ├── logging/         # Logging library
     ├── okia/            # Okia Agent runtime base library
@@ -210,7 +188,6 @@ keytool -genkeypair -v -keystore my-release.jks \
 
 ## Roadmap
 
-- System voice assistant integration (non-Xposed takeover)
 - File import / sharing from outside the app
 - Built-in skills like Termux, `/skill` hints, and cloud skill imports
 

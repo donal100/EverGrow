@@ -76,27 +76,9 @@ Zafiro 是一个运行在 Android 设备上的智能 Agent，完全开源，支�
 - **SSH** - 连接开发机或服务器执行远程任务
 - **[Claude Code](https://github.com/anthropics/claude-code)** - 用手机下达开发任务，由远端 Coding Agent 执行
 
-## 语音助手接管
+## 语音模式
 
-通过 [LSPosed](https://github.com/lsposed/lsposed) 框架，Zafiro 可以接管系统语音助手——唤醒小布或小爱，实际应答你的是你自己的 Agent。支持根据关键词决定哪些请求交给 Zafiro、哪些放行给原生助手。接管后的助手保留包括设备操控在内的全部 Agent 能力。
-
-> [!NOTE]
-> 接管系统语音助手需要 **Root + LSPosed**，目前支持：OPPO 系列 - 小布助手
->
-> 接管可用性可能受机型、系统版本、语音助手版本及厂商系统限制影响。当你的设备暂不支持系统助手接管时，仍可使用 Zafiro 的聊天界面使用全部 Agent 能力。
-
-<details>
-<summary>查看演示</summary>
-
-<table align="center">
-<tr>
-<td align="center" valign="middle"><img src="https://github.com/niki914/zafiro/blob/main/res/breeno__github_mcp.gif?raw=true" alt="Zafiro 语音助手接管演示" width="200"/></td>
-<td align="center" valign="middle"><img src="https://github.com/niki914/zafiro/blob/main/res/hyper__intro.gif?raw=true" alt="Zafiro 语音助手接管演示" width="200"/></td>
-<td align="center" valign="middle"><img src="https://github.com/niki914/zafiro/blob/main/res/breeno__magisk.gif?raw=true" alt="Zafiro 语音助手接管演示" width="200"/></td>
-</tr>
-</table>
-
-</details>
+Evergrow 是独立的 Android 应用，内置聆听模式不需要 Root 或 LSPosed，不支持接管系统语音助手。
 
 ## 技术栈
 
@@ -108,7 +90,6 @@ Zafiro 是一个运行在 Android 设备上的智能 Agent，完全开源，支�
 | 液态玻璃       | [Android Liquid Glass](https://github.com/Kyant0/AndroidLiquidGlass) |
 | Agent 运行时  | [Okia](https://github.com/niki914/okia)                              |
 | Python 运行时 | [Chaquopy](https://chaquo.com/chaquopy/)                             |
-| 系统接管       | [LSPosed](https://github.com/lsposed/lsposed) + Xposed API           |
 | 终端 / SSH   | [libterm](https://github.com/niki914/libterm)                        |
 | SVG 渲染      | [coil-resvg](https://github.com/hash-sequence/coil-resvg) (resvg)    |
 | G2 圆角       | [Capsule](https://github.com/Kyant0/Capsule)                         |
@@ -148,7 +129,7 @@ keytool -genkeypair -v -keystore my-release.jks \
 
 ```
 ./
-├── app/                 # 主应用：Compose UI、AgentRuntimeService、Xposed 钩子
+├── app/                 # 主应用：Compose UI、AgentRuntimeService
 ├── business/            # 业务核心层（契约与实现分离）
 │   ├── api/             # 业务对外公共契约接口
 │   ├── agent/           # Agent 核心逻辑、会话编排与状态流
@@ -161,8 +142,7 @@ keytool -genkeypair -v -keystore my-release.jks \
 ├── store/               # Store 持久化、IPC 桥（XIpcBridge）
 ├── ui-kit/              # 共享 Compose 组件、LiquidScreen 壳、导航
 ├── remote-view/         # 跨进程 / 悬浮窗 RemoteView 视图
-├── xposed-api/          # Xposed 事件类型、共享常量（主应用与宿主进程共享）
-├── xposed-runtime/      # Xposed 运行时、Hook 基类
+├── xposed-api/          # 保留自上游的 Android 运行时工具
 └── libs/
     ├── logging/         # 日志库
     ├── okia/            # Okia Agent 运行时基础库
@@ -171,7 +151,6 @@ keytool -genkeypair -v -keystore my-release.jks \
 
 ## Roadmap
 
-- 系统语音助手实现（非 Xposed 接管）
 - 应用外文件导入 / 分享
 - Termux 等更多内置技能，`/skill` 提示和云端导入 Skill
 
