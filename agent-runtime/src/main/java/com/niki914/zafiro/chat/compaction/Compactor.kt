@@ -47,6 +47,9 @@ class Compactor(
         /** 默认自动压缩触发阈值（窗口占用的 70%）。 */
         const val DEFAULT_THRESHOLD_RATIO = 0.70f
 
+        /** Upper bound for automatic compaction across models. */
+        const val MAX_AUTO_COMPACTION_TOKENS = 250_000L
+
         /** 默认保留的最近活跃轮次数。 */
         const val DEFAULT_KEEP_TURNS = 2
 
@@ -73,7 +76,10 @@ class Compactor(
             // 那部分必须先从窗口里扣掉，否则「消息占比 62%」看起来没到 70%、
             // 实际发出去却是 62% + 37% > 100%，直接被服务端拒绝。
             val usableInput = (contextWindow - reservedOutputTokens).coerceAtLeast(1L)
-            val thresholdTokens = (usableInput * thresholdRatio).toLong()
+            val thresholdTokens = minOf(
+                (usableInput * thresholdRatio).toLong(),
+                MAX_AUTO_COMPACTION_TOKENS,
+            )
             return contextTokens >= thresholdTokens
         }
 

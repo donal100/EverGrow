@@ -105,6 +105,20 @@ class CompactorTest {
     }
 
     @Test
+    fun `automatic compaction is capped at 250k for large windows`() {
+        assertFalse(Compactor.shouldCompact(249_999, 1_000_000, 0.70f, 100_000))
+        assertTrue(Compactor.shouldCompact(250_000, 1_000_000, 0.70f, 100_000))
+        assertTrue(Compactor.shouldCompact(250_001, 1_000_000, 0.70f, 100_000))
+    }
+
+    @Test
+    fun `smaller windows still compact earlier and off still disables auto compaction`() {
+        assertFalse(Compactor.shouldCompact(49_999, 110_000, 0.50f, 10_000))
+        assertTrue(Compactor.shouldCompact(50_000, 110_000, 0.50f, 10_000))
+        assertFalse(Compactor.shouldCompact(999_999, 1_000_000, 0f))
+    }
+
+    @Test
     fun `cancellation during summarization rethrows and leaves session untouched`() = runTest {
         val initialHistory = listOf(user("u1"), assistant("a1"))
         val session = FakeSession(initialHistory)
