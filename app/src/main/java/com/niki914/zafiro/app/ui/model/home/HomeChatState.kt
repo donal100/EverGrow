@@ -134,6 +134,7 @@ data class HomeChatUiState(
     val pendingFiles: List<HomeChatFile> = emptyList(),
     val turns: List<HomeChatTurn> = emptyList(),
     val isGenerating: Boolean = false,
+    val isCompacting: Boolean = false,
     /** 语音模式：开着时回答会被念出来，并要求模型按「听」而不是「看」来组织内容。 */
     val voiceMode: Boolean = false,
     val isLoadingConversation: Boolean = false,

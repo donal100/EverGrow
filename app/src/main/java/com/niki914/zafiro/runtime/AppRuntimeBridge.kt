@@ -6,6 +6,6 @@ import com.niki914.zafiro.settings.RuntimeBridge
 fun createAppRuntimeBridge(): RuntimeBridge {
     return RuntimeBridge(
         settings = XRepoRuntimeGateway(),
-        host = IpcRuntimeHostGateway(),
+        host = LocalNotificationGateway(),
     )
 }

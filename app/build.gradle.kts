@@ -23,8 +23,8 @@ android {
         applicationId = "com.niki914.zafiro.evergrow"
         minSdk = 26
         targetSdk = 34
-        versionName = "1.8.0"
-        versionCode = 14
+        versionName = "1.8.28"
+        versionCode = 41
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {
@@ -94,13 +94,13 @@ dependencies {
     implementation(project(":business:application"))
     implementation(project(":business:notification"))
     implementation(project(":ui-kit"))
-    implementation(project(":xposed-runtime"))
     implementation(project(":store"))
     implementation(project(":xsettings"))
     implementation(project(":libs:logging"))
     implementation(project(":business:api"))
     implementation(project(":business:agent"))
     implementation(project(":remote-view"))
+    implementation(project(":xposed-api"))
 
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
     implementation(project(":libs:okia"))

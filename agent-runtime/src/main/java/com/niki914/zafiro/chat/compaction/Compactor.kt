@@ -47,6 +47,9 @@ class Compactor(
         /** 默认自动压缩触发阈值（窗口占用的 70%）。 */
         const val DEFAULT_THRESHOLD_RATIO = 0.70f
 
+        /** Upper bound for automatic compaction across models. */
+        const val MAX_AUTO_COMPACTION_TOKENS = 175_000L
+
         /** 默认保留的最近活跃轮次数。 */
         const val DEFAULT_KEEP_TURNS = 2
 
@@ -73,7 +76,10 @@ class Compactor(
             // 那部分必须先从窗口里扣掉，否则「消息占比 62%」看起来没到 70%、
             // 实际发出去却是 62% + 37% > 100%，直接被服务端拒绝。
             val usableInput = (contextWindow - reservedOutputTokens).coerceAtLeast(1L)
-            val thresholdTokens = (usableInput * thresholdRatio).toLong()
+            val thresholdTokens = minOf(
+                (usableInput * thresholdRatio).toLong(),
+                MAX_AUTO_COMPACTION_TOKENS,
+            )
             return contextTokens >= thresholdTokens
         }
 
@@ -165,28 +171,30 @@ class Compactor(
         contextTokens: Long = 0L,
         contextWindow: Long = 0L,
         reservedOutputTokens: Long = 0L,
+        onProgress: (Boolean) -> Unit = {},
     ): Boolean {
+        val isThresholdTriggered =
+            shouldCompact(contextTokens, contextWindow, thresholdRatio, reservedOutputTokens)
+        if (!force && !isThresholdTriggered) return false
+
         val entries = session.conversation.value.history
         if (entries.isEmpty()) return false
         val history = entries.map { it.message }
-
-        val userTurnsCount = history.count { msg ->
-            msg is Message.User && SummaryBlock.strip(textOf(msg)).payload == null
-        }
-
-        val isThresholdTriggered =
-            shouldCompact(contextTokens, contextWindow, thresholdRatio, reservedOutputTokens)
-
-        if (!force && !isThresholdTriggered) {
-            return false
-        }
-
         Logger.i(
             LOG_TAG,
             "starting compaction: force=$force threshold=$isThresholdTriggered " +
-                    "historySize=${history.size} userTurns=$userTurnsCount"
+                "contextTokens=$contextTokens contextWindow=$contextWindow historySize=${history.size}"
         )
 
+        onProgress(true)
+        try {
+            return compactHistory(session, history)
+        } finally {
+            onProgress(false)
+        }
+    }
+
+    private suspend fun compactHistory(session: Okia, history: List<Message>): Boolean {
         // 提取旧摘要（若存在）
         val previousSummary = history.mapNotNull { msg ->
             if (msg is Message.User) SummaryBlock.strip(textOf(msg)).payload?.summary else null

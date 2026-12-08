@@ -198,7 +198,13 @@ class HomeChatViewModel internal constructor(
 
     private fun bindAgent(targetAgent: Agent) {
         agentObserveJob?.cancel()
+        updateState { copy(isCompacting = false) }
         agentObserveJob = viewModelScope.launch {
+            launch {
+                targetAgent.compactionInProgress.collect { active ->
+                    updateState { copy(isCompacting = active) }
+                }
+            }
             launch {
                 targetAgent.status.collect { status ->
                     updateState { copy(isGenerating = status.isRunning) }

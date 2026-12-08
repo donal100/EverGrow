@@ -28,6 +28,7 @@ import com.niki914.zafiro.chat.agentic.shell.SessionRegistry
 import com.niki914.zafiro.chat.agentic.shell.TerminalSessionPool
 import com.niki914.zafiro.chat.compaction.ContextPruner
 import com.niki914.zafiro.settings.model.LlmProtocol
+import com.niki914.zafiro.util.ToolOutputTruncator
 import com.niki914.zafiro.settings.model.RuntimeLlmConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -36,6 +37,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 
 /** 孤儿工具调用兜底文案：只说结果缺失与疑似异常中断，不断言进程被杀。 */
@@ -94,6 +96,19 @@ internal class OkiaSessionAssembler(
                         "compactPruningHook pruned: ${request.history.size} -> ${outcome.messages.size} (dropped ${outcome.prunedCount})"
                     )
                 }
+            }
+        }
+    }
+
+    private val toolPreviewHook = object : Hooks {
+        override suspend fun beforeSerialization(request: SerializationHolder) {
+            // Projection only: the stored history and UI keep the original outcome.
+            val projected = withContext(Dispatchers.IO) {
+                val dir = ToolOutputTruncator.defaultExportDir() ?: return@withContext null
+                ToolResultPreview.project(request.history, dir.resolve("previews"))
+            }
+            if (projected != null && projected !== request.history) {
+                request.write(request.snapshot, projected, "tool_result_preview")
             }
         }
     }
@@ -191,6 +206,7 @@ internal class OkiaSessionAssembler(
             hooks += killToolResourcesHook
             hooks += fixIncompleteToolCallsHook
             hooks += compactPruningHook
+            hooks += toolPreviewHook
             idleTimeoutSeconds = config.idleTimeoutSeconds ?: AgentSessionEngine.NO_IDLE_TIMEOUT_SECONDS
             retryPolicy = RetryPolicy(maxAttempts = config.retryMaxAttempts)
             maxTokens = config.maxTokens
@@ -283,6 +299,7 @@ internal class OkiaSessionAssembler(
             // 重放的历史里可能带没有结果的 tool call（中断的回合），Responses API 会 400：
             // "No tool output found for tool call ..." —— 主会话靠这个 hook 补齐，摘要会话也要。
             hooks += fixIncompleteToolCallsHook
+            hooks += toolPreviewHook
             maxTokens = config.maxTokens
             thinkingLevel = config.thinkingLevel
             proxy = config.proxy

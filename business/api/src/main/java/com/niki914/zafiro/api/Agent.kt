@@ -4,7 +4,9 @@ import com.niki914.zafiro.api.model.ContextUsage
 import com.niki914.zafiro.api.model.Conversation
 import com.niki914.zafiro.api.model.ConversationId
 import com.niki914.zafiro.api.model.Draft
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flowOf
 
 /**
  * 会话的内容与执行面：输入草稿、回合执行、会话切换。消费方：Compose 对话页、
@@ -46,6 +48,9 @@ interface Agent : AgentControl {
      * 读者：Compose 的上下文环；将来的长对话自动压缩触发点。
      */
     val contextUsage: StateFlow<ContextUsage?>
+
+    /** Transient progress, separate from conversation history. */
+    val compactionInProgress: Flow<Boolean> get() = flowOf(false)
 
     /**
      * 用户输入草稿：一段文本 + N 张图。多客户端共享同一份。
@@ -118,7 +123,7 @@ interface Agent : AgentControl {
      * - Compose 新建会话（今天 `HomeChatState` 两处 `resetConversation()`）；
      * - 宿主 reset（今天 `AgentRuntimeService.resetConversation` 经 Binder）；
      * - 宿主 UI 的重置信号（今天
-     *   `AbstractAssistantHook.onSessionReset()` → Binder → 服务）。
+     *   本地服务）。
      *
      * 实现的现有语义（容易被误读，故写明）：杀掉工具资源
      * （Python 进程、终端会话）→ 关闭引擎实例 → 清空对外状态流。

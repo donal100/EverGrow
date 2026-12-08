@@ -11,7 +11,7 @@ import com.niki914.zafiro.business.notification.NotificationChannelManager
 import com.niki914.zafiro.service.requireService
 import com.niki914.zafiro.settings.RuntimeHostGateway
 
-class IpcRuntimeHostGateway : RuntimeHostGateway {
+class LocalNotificationGateway : RuntimeHostGateway {
     override suspend fun postNotification(
         title: String,
         content: String,

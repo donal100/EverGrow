@@ -102,6 +102,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
+import com.niki914.zafiro.app.backup.credentialBackupMenu
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -719,6 +720,9 @@ fun HomePageContent(
         }
     }
 
+    val openCredentialBackup by rememberUpdatedState(credentialBackupMenu {
+        latestViewModel.sendIntent(HomeChatIntent.RefreshConfigs)
+    })
     val pageChromeContribution = remember(
         newConversationMenuLabel,
         settingsMenuLabel,
@@ -741,6 +745,11 @@ fun HomePageContent(
                 contentDescription = "History Button",
             ),
             menuItems = listOf(
+                PageChromeMenuItem(
+                    key = "credential_backup",
+                    title = "Credential backup",
+                    onClick = { openCredentialBackup() },
+                ),
                 PageChromeMenuItem(
                     key = "new_conversation",
                     title = newConversationMenuLabel,
@@ -1322,7 +1331,8 @@ private fun HomePageContentBody(
     // 底部避让总高：composer 底距 + 实测高度 + 统一视觉间距。列表贴底留白与箭头
     // 位置同源；键盘关闭时（composerBottomPadding == composerGap）即为
     // composerBottomPadding*2 + composerHeight，composer 顶上方留一个视觉间距
-    val bottomClearance = composerBottomPadding + composerHeight.value + composerGap
+    val bottomClearance = composerBottomPadding + composerHeight.value + composerGap +
+        (if (uiState.isCompacting) 28.dp else 0.dp)
     val density = LocalDensity.current
     val chatBackdrop = rememberLayerBackdrop()
 
@@ -1518,6 +1528,16 @@ private fun HomePageContentBody(
                     )
                 }
             }
+        }
+
+        if (uiState.isCompacting) {
+            Text(
+                text = stringResource(R.string.ui_home_conversation_compacting),
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = composerBottomPadding + composerHeight.value + 8.dp),
+            )
         }
 
         CompositionLocalProvider(

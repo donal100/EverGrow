@@ -33,6 +33,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -120,6 +123,14 @@ class AgentSessionEngine {
     val keepScreenOn: StateFlow<Boolean> get() = streamPipeline.turnActive
 
     /** 当前生效配置的上下文窗口；[refresh] 时随配置一起落。读者：`AgentImpl.contextUsage` 的分母。 */
+    private val activeCompactions = MutableStateFlow(0)
+    val compactionInProgress: Flow<Boolean> =
+        activeCompactions.map { it > 0 }.distinctUntilChanged()
+
+    private fun onCompactionProgress(active: Boolean) {
+        activeCompactions.update { it + if (active) 1 else -1 }
+    }
+
     private val contextWindowFlow = MutableStateFlow(DEFAULT_CONTEXT_WINDOW_TOKENS)
     val contextWindowTokens: StateFlow<Long> = contextWindowFlow.asStateFlow()
 
@@ -349,6 +360,7 @@ class AgentSessionEngine {
                 contextWindow = contextWindow,
                 // 把补全额度一起交进去：压缩判定要看「可用输入空间」，不是裸窗口
                 reservedOutputTokens = state.snapshot.config.maxTokens.toLong(),
+                onProgress = ::onCompactionProgress,
             )
 
             streamPipeline.execute(
@@ -446,6 +458,7 @@ class AgentSessionEngine {
             contextTokens = contextTokens,
             contextWindow = contextWindow,
             reservedOutputTokens = state.snapshot.config.maxTokens.toLong(),
+            onProgress = ::onCompactionProgress,
         )
     }
 

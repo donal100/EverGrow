@@ -291,7 +291,22 @@ class OpenAIResponsesProtocol(
         } catch (e: SerializationException) {
             null
         } ?: return null
-        return (envelope["items"] as? JsonArray)?.mapNotNull { it as? JsonObject } ?: return null
+        val items = (envelope["items"] as? JsonArray)?.mapNotNull { it as? JsonObject } ?: return null
+        // 只有 OpenAI 自己的 reasoning item 可以回放：其 id 必须以 "rs" 开头。
+        // 会话中途从别的 provider（DeepSeek 用 UUID 作 item id）切过来时，
+        // 原样回放会被 /v1/responses 以 400 invalid_value 拒绝：
+        //   Invalid 'input[N].id': '…'. Expected an ID that begins with 'rs'.
+        // 这种情况返回 null，让调用方退回"思考转为明文"的路径。
+        if (items.any { !isReplayableReasoningItem(it) }) return null
+        return items
+    }
+
+    /** reasoning item 是否属于 OpenAI（可安全回放）：type=reasoning 且 id 以 rs 开头。 */
+    private fun isReplayableReasoningItem(item: JsonObject): Boolean {
+        val type = (item["type"] as? JsonPrimitive)?.contentOrNull
+        if (type != null && type != "reasoning") return false
+        val id = (item["id"] as? JsonPrimitive)?.contentOrNull ?: return false
+        return id.startsWith("rs")
     }
 
     /** 累积的 reasoning items 已就绪（阶段边界 / 终态）→ 发一次完整 envelope。 */

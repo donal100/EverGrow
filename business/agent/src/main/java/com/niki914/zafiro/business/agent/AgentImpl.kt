@@ -83,6 +83,7 @@ class AgentImpl(
 
     override val conversation: StateFlow<Conversation> = conversationFlow.asStateFlow()
     override val draft: StateFlow<Draft> = draftFlow.asStateFlow()
+    override val compactionInProgress get() = engine.compactionInProgress
 
     /**
      * 分子取 [conversation]（回合结束/载入/重置都会改它），分母取引擎当前生效配置的窗口。
