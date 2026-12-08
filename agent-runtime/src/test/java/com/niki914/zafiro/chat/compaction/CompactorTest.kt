@@ -105,10 +105,10 @@ class CompactorTest {
     }
 
     @Test
-    fun `automatic compaction is capped at 250k for large windows`() {
-        assertFalse(Compactor.shouldCompact(249_999, 1_000_000, 0.70f, 100_000))
-        assertTrue(Compactor.shouldCompact(250_000, 1_000_000, 0.70f, 100_000))
-        assertTrue(Compactor.shouldCompact(250_001, 1_000_000, 0.70f, 100_000))
+    fun `automatic compaction is capped at 175k for large windows`() {
+        assertFalse(Compactor.shouldCompact(174_999, 1_000_000, 0.70f, 100_000))
+        assertTrue(Compactor.shouldCompact(175_000, 1_000_000, 0.70f, 100_000))
+        assertTrue(Compactor.shouldCompact(175_001, 1_000_000, 0.70f, 100_000))
     }
 
     @Test

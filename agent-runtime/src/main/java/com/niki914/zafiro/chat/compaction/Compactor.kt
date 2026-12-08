@@ -48,7 +48,7 @@ class Compactor(
         const val DEFAULT_THRESHOLD_RATIO = 0.70f
 
         /** Upper bound for automatic compaction across models. */
-        const val MAX_AUTO_COMPACTION_TOKENS = 250_000L
+        const val MAX_AUTO_COMPACTION_TOKENS = 175_000L
 
         /** 默认保留的最近活跃轮次数。 */
         const val DEFAULT_KEEP_TURNS = 2
