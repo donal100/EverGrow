@@ -1331,7 +1331,8 @@ private fun HomePageContentBody(
     // 底部避让总高：composer 底距 + 实测高度 + 统一视觉间距。列表贴底留白与箭头
     // 位置同源；键盘关闭时（composerBottomPadding == composerGap）即为
     // composerBottomPadding*2 + composerHeight，composer 顶上方留一个视觉间距
-    val bottomClearance = composerBottomPadding + composerHeight.value + composerGap
+    val bottomClearance = composerBottomPadding + composerHeight.value + composerGap +
+        (if (uiState.isCompacting) 28.dp else 0.dp)
     val density = LocalDensity.current
     val chatBackdrop = rememberLayerBackdrop()
 
@@ -1527,6 +1528,16 @@ private fun HomePageContentBody(
                     )
                 }
             }
+        }
+
+        if (uiState.isCompacting) {
+            Text(
+                text = stringResource(R.string.ui_home_conversation_compacting),
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = composerBottomPadding + composerHeight.value + 8.dp),
+            )
         }
 
         CompositionLocalProvider(

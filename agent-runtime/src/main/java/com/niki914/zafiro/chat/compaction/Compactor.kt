@@ -171,28 +171,30 @@ class Compactor(
         contextTokens: Long = 0L,
         contextWindow: Long = 0L,
         reservedOutputTokens: Long = 0L,
+        onProgress: (Boolean) -> Unit = {},
     ): Boolean {
+        val isThresholdTriggered =
+            shouldCompact(contextTokens, contextWindow, thresholdRatio, reservedOutputTokens)
+        if (!force && !isThresholdTriggered) return false
+
         val entries = session.conversation.value.history
         if (entries.isEmpty()) return false
         val history = entries.map { it.message }
-
-        val userTurnsCount = history.count { msg ->
-            msg is Message.User && SummaryBlock.strip(textOf(msg)).payload == null
-        }
-
-        val isThresholdTriggered =
-            shouldCompact(contextTokens, contextWindow, thresholdRatio, reservedOutputTokens)
-
-        if (!force && !isThresholdTriggered) {
-            return false
-        }
-
         Logger.i(
             LOG_TAG,
             "starting compaction: force=$force threshold=$isThresholdTriggered " +
-                    "historySize=${history.size} userTurns=$userTurnsCount"
+                "contextTokens=$contextTokens contextWindow=$contextWindow historySize=${history.size}"
         )
 
+        onProgress(true)
+        try {
+            return compactHistory(session, history)
+        } finally {
+            onProgress(false)
+        }
+    }
+
+    private suspend fun compactHistory(session: Okia, history: List<Message>): Boolean {
         // 提取旧摘要（若存在）
         val previousSummary = history.mapNotNull { msg ->
             if (msg is Message.User) SummaryBlock.strip(textOf(msg)).payload?.summary else null

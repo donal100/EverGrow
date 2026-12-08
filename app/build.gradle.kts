@@ -94,7 +94,6 @@ dependencies {
     implementation(project(":business:application"))
     implementation(project(":business:notification"))
     implementation(project(":ui-kit"))
-    implementation(project(":xposed-runtime"))
     implementation(project(":store"))
     implementation(project(":xsettings"))
     implementation(project(":libs:logging"))

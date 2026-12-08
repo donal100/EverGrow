@@ -121,6 +121,7 @@ class CompactorTest {
     @Test
     fun `cancellation during summarization rethrows and leaves session untouched`() = runTest {
         val initialHistory = listOf(user("u1"), assistant("a1"))
+        val progress = mutableListOf<Pair<Boolean, Int>>()
         val session = FakeSession(initialHistory)
 
         val compactor = Compactor(
@@ -128,7 +129,7 @@ class CompactorTest {
         )
 
         try {
-            compactor.compact(session, force = true)
+            compactor.compact(session, force = true, onProgress = { active -> progress += active to session.appended.size })
             fail("Expected CancellationException to be thrown")
         } catch (e: CancellationException) {
             assertEquals("user cancelled", e.message)
@@ -137,6 +138,7 @@ class CompactorTest {
         // 核心不变量：用户取消时无事发生，session 未被 append 任何节点
         assertEquals(0, session.appended.size)
         assertEquals(initialHistory, session.conversation.value.history.map { it.message })
+        assertEquals(listOf(true to 0, false to 0), progress)
     }
 
     @Test
@@ -176,17 +178,19 @@ class CompactorTest {
     @Test
     fun `network error during summarization degrades gracefully returning false`() = runTest {
         val initialHistory = listOf(user("u1"), assistant("a1"))
+        val progress = mutableListOf<Pair<Boolean, Int>>()
         val session = FakeSession(initialHistory)
 
         val compactor = Compactor(
             summaryGenerator = { _, _, _ -> throw IOException("503 Service Unavailable") }
         )
 
-        val result = compactor.compact(session, force = true)
+        val result = compactor.compact(session, force = true, onProgress = { active -> progress += active to session.appended.size })
 
         assertFalse(result)
         assertEquals(0, session.appended.size)
         assertEquals(initialHistory, session.conversation.value.history.map { it.message })
+        assertEquals(listOf(true to 0, false to 0), progress)
     }
 
     @Test
@@ -230,6 +234,7 @@ class CompactorTest {
             user("u1"), assistant("a1"),
             user("u2"), assistant("a2"),
         )
+        val progress = mutableListOf<Pair<Boolean, Int>>()
         val session = FakeSession(history)
 
         var generatorCalled = false
@@ -247,16 +252,19 @@ class CompactorTest {
             force = false,
             contextTokens = 7500L,
             contextWindow = 10000L,
+            onProgress = { active -> progress += active to session.appended.size },
         )
 
         assertTrue(result)
         assertTrue(generatorCalled)
         assertEquals(1, session.appended.size)
+        assertEquals(listOf(true to 0, false to 1), progress)
     }
 
     @Test
     fun `does not compact when below threshold and not forced`() = runTest {
         val history = listOf(user("u1"), assistant("a1"))
+        val progress = mutableListOf<Pair<Boolean, Int>>()
         val session = FakeSession(history)
 
         var generatorCalled = false
@@ -274,11 +282,13 @@ class CompactorTest {
             force = false,
             contextTokens = 6500L,
             contextWindow = 10000L,
+            onProgress = { active -> progress += active to session.appended.size },
         )
 
         assertFalse(result)
         assertFalse(generatorCalled)
         assertEquals(0, session.appended.size)
+        assertEquals(emptyList<Pair<Boolean, Int>>(), progress)
     }
 
     @Test
