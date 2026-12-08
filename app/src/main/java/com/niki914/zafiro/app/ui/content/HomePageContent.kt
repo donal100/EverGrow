@@ -102,6 +102,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
+import com.niki914.zafiro.app.backup.credentialBackupMenu
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -719,6 +720,9 @@ fun HomePageContent(
         }
     }
 
+    val openCredentialBackup by rememberUpdatedState(credentialBackupMenu {
+        latestViewModel.sendIntent(HomeChatIntent.RefreshConfigs)
+    })
     val pageChromeContribution = remember(
         newConversationMenuLabel,
         settingsMenuLabel,
@@ -741,6 +745,11 @@ fun HomePageContent(
                 contentDescription = "History Button",
             ),
             menuItems = listOf(
+                PageChromeMenuItem(
+                    key = "credential_backup",
+                    title = "Credential backup",
+                    onClick = { openCredentialBackup() },
+                ),
                 PageChromeMenuItem(
                     key = "new_conversation",
                     title = newConversationMenuLabel,
