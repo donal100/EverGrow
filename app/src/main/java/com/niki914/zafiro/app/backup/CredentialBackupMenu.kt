@@ -17,12 +17,15 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+private const val MIN_EXPORT_PASSPHRASE_LENGTH = 8
 
 private data class BackupTarget(val uri: Uri, val importing: Boolean)
 
@@ -62,8 +65,9 @@ internal fun credentialBackupMenu(onRestored: () -> Unit): () -> Unit {
         )
     }
     target?.let { selected ->
+        var passwordVisible by remember(selected) { mutableStateOf(false) }
         AlertDialog(
-            onDismissRequest = { password = ""; target = null },
+            onDismissRequest = { if (!busy) { password = ""; target = null } },
             title = { Text(if (selected.importing) "Unlock backup" else "Set backup passphrase") },
             text = {
                 OutlinedTextField(
@@ -71,16 +75,26 @@ internal fun credentialBackupMenu(onRestored: () -> Unit): () -> Unit {
                     onValueChange = { password = it },
                     label = { Text("Backup passphrase") },
                     singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
+                    enabled = !busy,
+                    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    trailingIcon = {
+                        TextButton(onClick = { passwordVisible = !passwordVisible }, enabled = !busy) {
+                            Text(if (passwordVisible) "Hide" else "Show")
+                        }
+                    },
+                    supportingText = if (selected.importing) null else {
+                        { Text("At least $MIN_EXPORT_PASSPHRASE_LENGTH characters. A longer passphrase is safer.") }
+                    },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 )
             },
             confirmButton = {
                 TextButton(
-                    enabled = !busy && (if (selected.importing) password.isNotEmpty() else password.length >= 12),
+                    enabled = !busy && (if (selected.importing) password.isNotEmpty() else password.length >= MIN_EXPORT_PASSPHRASE_LENGTH),
                     onClick = {
                         val secret = password.toCharArray()
                         password = ""
+                        passwordVisible = false
                         busy = true
                         scope.launch {
                             try {
