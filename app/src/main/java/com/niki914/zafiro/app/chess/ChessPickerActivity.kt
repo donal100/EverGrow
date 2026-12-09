@@ -681,9 +681,25 @@ class ChessPickerActivity : Activity() {
     }
 
     private fun resetSim(game: Game) {
-        sims.remove(game.id)
-        boardView = null
-        openSim(game)
+        if (busy || explainBusy) return
+        val session = sims[game.id]
+        if (session == null || session.fen.isBlank()) {
+            setStatus("No saved position to reset. Use refresh to open the game.")
+            return
+        }
+        // The first undo entry is the position before any simulated moves.
+        val startFen = session.history.firstOrNull() ?: session.fen
+        sims[game.id] = SimState(startFen)
+        simMe = game.colour
+        simFen = startFen
+        lastPayload = null
+        showingList = false
+        // If the game list displaced the board, force the board to be attached again.
+        if (boardView?.parent !== holder) boardView = null
+        setCoachOutput("")
+        showBoard()
+        setStatus("Simulation reset to its starting position")
+        saveState()
     }
 
     private fun playMove(from: String, to: String, bv: ChessBoardView) {
@@ -760,8 +776,8 @@ class ChessPickerActivity : Activity() {
                     put("mark", mark)
                     put("checked", checked)
                     if (!lossPct.isNaN()) put("loss_pct", lossPct)
-                    if (!ob.isNaN()) put("odds_before", ob)   // JSONObject rejects NaN
-                    if (!oa.isNaN()) put("odds_after", oa)
+                    if (ob.isFinite()) put("odds_before", ob)
+                    if (oa.isFinite()) put("odds_after", oa)
                     put("side", simMe)
                     put("mover", "you")
                 }
@@ -827,8 +843,10 @@ class ChessPickerActivity : Activity() {
                     put("label", if (r.optBoolean("mine")) "engine move" else "engine reply")
                     put("mark", "")
                     put("loss_pct", 0)
-                    put("odds_before", r.optDouble("odds_before", Double.NaN))
-                    put("odds_after", r.optDouble("odds", Double.NaN))
+                    val beforeOdds = r.optDouble("odds_before", Double.NaN)
+                    val afterOdds = r.optDouble("odds", Double.NaN)
+                    if (beforeOdds.isFinite()) put("odds_before", beforeOdds)
+                    if (afterOdds.isFinite()) put("odds_after", afterOdds)
                     put("side", simMe)
                     put("mover", "engine")
                 }
@@ -882,7 +900,7 @@ class ChessPickerActivity : Activity() {
             val lp = lastPayload
             if (!strategy && lp != null && !lp.isNull("odds_after")) {
                 val odds = lp.optDouble("odds_after", Double.NaN)
-                if (!odds.isNaN()) put("odds", odds)
+                if (odds.isFinite()) put("odds", odds)
             }
             if (!strategy && lp != null && lp.has("best")) put("best", lp.optString("best"))
             val log = currentGame()?.let { sims[it.id]?.moves } ?: emptyList<String>()
