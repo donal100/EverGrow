@@ -39,6 +39,8 @@ class ChessPickerActivity : Activity() {
     private lateinit var headerTitle: TextView
     private lateinit var holder: FrameLayout
     private lateinit var statusView: TextView
+    private lateinit var coachModelView: TextView
+    private lateinit var coachScroll: ScrollView
     private lateinit var coachView: TextView
     private lateinit var askInput: EditText
     private val ui = Handler(Looper.getMainLooper())
@@ -119,11 +121,28 @@ class ChessPickerActivity : Activity() {
 
         statusView = label("", 13f, TEXT)
         root.addView(statusView)
-        coachView = label("", 13f, COACH).apply {
-            maxLines = 8
-            ellipsize = TextUtils.TruncateAt.END
+        coachModelView = label("", 12f, MUTED).apply { visibility = View.GONE }
+        root.addView(coachModelView)
+        coachView = label("", 13f, COACH)
+        coachScroll = object : ScrollView(this) {
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                val maxHeight = dp(128)
+                val height = if (View.MeasureSpec.getMode(heightMeasureSpec) == View.MeasureSpec.UNSPECIFIED) {
+                    maxHeight
+                } else {
+                    minOf(maxHeight, View.MeasureSpec.getSize(heightMeasureSpec))
+                }
+                super.onMeasure(widthMeasureSpec, View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.AT_MOST))
+            }
+        }.apply {
+            visibility = View.GONE
+            isVerticalScrollBarEnabled = true
+            isScrollbarFadingEnabled = false
+            addView(coachView, FrameLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ))
         }
-        root.addView(coachView)
+        root.addView(coachScroll)
 
         val askRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -168,6 +187,26 @@ class ChessPickerActivity : Activity() {
         bar2.addView(button("\u2421 Clear") { confirmClearCache() })
         bar2.addView(button("\u2715 Close") { finish() })
         root.addView(bar2)
+    }
+
+    private var coachModel: String? = null
+
+    private fun setCoachOutput(text: String, model: String? = null) {
+        coachModel = model?.takeUnless { it.isBlank() }
+        coachModelView.text = coachModel?.let { "Model: $it" }.orEmpty()
+        coachModelView.visibility = if (coachModel == null) View.GONE else View.VISIBLE
+        coachView.text = text
+        coachScroll.visibility = if (text.isBlank()) View.GONE else View.VISIBLE
+        coachScroll.scrollTo(0, 0)
+    }
+
+    private fun showCoachResult(outcome: Result<JSONObject>, prefix: String = "") {
+        val r = outcome.getOrNull()
+        if (r == null || !r.optBoolean("ok")) {
+            setCoachOutput("Coach: " + (r?.optString("error") ?: outcome.exceptionOrNull()?.message ?: "?"))
+        } else {
+            setCoachOutput(prefix + r.optString("text"), r.optString("model"))
+        }
     }
 
     override fun onPause() {
@@ -223,6 +262,7 @@ class ChessPickerActivity : Activity() {
             o.put("fen", simFen)
             o.put("status", statusView.text.toString())
             o.put("coach", coachView.text.toString())
+            o.put("coachModel", coachModel.orEmpty())
             val arr = org.json.JSONArray()
             for (g in games) arr.put(JSONObject().apply {
                 put("id", g.id)
@@ -288,7 +328,7 @@ class ChessPickerActivity : Activity() {
                 sims[id] = SimState(s.optString("fen"), hist, log)
             }
             statusView.text = "" // rebuilt by openSim: never come back to an old error
-            coachView.text = o.optString("coach", "")
+            setCoachOutput(o.optString("coach"), o.optString("coachModel"))
             true
         } catch (_: Throwable) {
             false
@@ -306,7 +346,7 @@ class ChessPickerActivity : Activity() {
 
     private fun reloadGames() {
         setStatus("Looking for your games\u2026")
-        coachView.text = ""
+        setCoachOutput("")
         Thread {
             val loaded: List<Game>? = try {
                 idsToMove().mapNotNull { id -> runCatching { details(id) }.getOrNull() }
@@ -539,7 +579,7 @@ class ChessPickerActivity : Activity() {
         }
         headerTitle.text = "vs " + game.opponent + " \u00b7 " + game.colour +
                 " \u00b7 " + (index + 1) + "/" + games.size
-        coachView.text = ""
+        setCoachOutput("")
         lastPayload = null
 
         val cached = sims[game.id]
@@ -630,7 +670,7 @@ class ChessPickerActivity : Activity() {
         showingList = false
         boardView = null
         holder.removeAllViews()
-        coachView.text = ""
+        setCoachOutput("")
         askInput.setText("")
         headerTitle.text = "Cleared"
         setStatus("Cache cleared \u00b7 " + removed + " files removed \u00b7 \u27f3 reloads your games")
@@ -652,7 +692,7 @@ class ChessPickerActivity : Activity() {
         val fenArg = simFen
         busy = true
         bv.enabledTaps = false
-        coachView.text = ""
+        setCoachOutput("")
         setStatus((if (checksOn) "Checking " else "astra is thinking") + " " + from + "\u2192" + to + "\u2026")
         Thread {
             val outcome = runCatching {
@@ -743,7 +783,7 @@ class ChessPickerActivity : Activity() {
         }
         busy = true
         bv.enabledTaps = false
-        coachView.text = ""
+        setCoachOutput("")
         setStatus("Engine thinking\u2026")
         Thread {
             val outcome = runCatching { py("chess_pick.sim_play('" + simFen + "','" + simMe + "')") }
@@ -813,7 +853,7 @@ class ChessPickerActivity : Activity() {
         simFen = history.removeAt(history.size - 1)
         sims[game.id]?.moves?.let { if (it.isNotEmpty()) it.removeAt(it.size - 1) }
         sims[game.id]?.fen = simFen
-        coachView.text = ""
+        setCoachOutput("")
         lastPayload = null
         showBoard()
         setStatus(if (turnOf(simFen) == simMe) "Back \u00b7 your move" else "Back \u00b7 engine to move \u00b7 tap Next")
@@ -833,7 +873,7 @@ class ChessPickerActivity : Activity() {
         busy = true
         if (!strategy) askInput.setText("")
         val askedFen = simFen
-        coachView.text = "coach thinking\u2026"
+        setCoachOutput("coach thinking\u2026")
         val payload = org.json.JSONObject().apply {
             put("fen", askedFen)
             put("side", simMe)
@@ -857,16 +897,10 @@ class ChessPickerActivity : Activity() {
             ui.post {
                 busy = false
                 if (simFen != askedFen) {
-                    if (coachView.text.toString() == "coach thinking\u2026") coachView.text = ""
+                    if (coachView.text.toString() == "coach thinking\u2026") setCoachOutput("")
                     return@post
                 }
-                val r = outcome.getOrNull()
-                coachView.text = if (r == null || !r.optBoolean("ok")) {
-                    "coach: " + (r?.optString("error") ?: outcome.exceptionOrNull()?.message ?: "?")
-                } else {
-                    val prefix = if (strategy) "" else "you: " + question + "\n"
-                    prefix + "coach (" + r.optString("model") + "): " + r.optString("text")
-                }
+                showCoachResult(outcome, if (strategy) "" else "you: " + question + "\n")
                 saveState()
             }
         }.start()
@@ -950,7 +984,7 @@ class ChessPickerActivity : Activity() {
         }
         busy = true
         setStatus("Loading position\u2026")
-        coachView.text = ""
+        setCoachOutput("")
         lastPayload = null
         val payload = org.json.JSONObject().apply {
             put("fen", fen)
@@ -1060,8 +1094,8 @@ class ChessPickerActivity : Activity() {
             if (r != null && r.optBoolean("forfeit")) {
                 // an illegal move is a loss, not a retry
                 setStatus(r.optString("error", "LLM forfeits") + " \u00b7 GAME OVER")
-                coachView.text = "LLM lost on time-violation rules: it answered with \"" +
-                    r.optString("raw", "?") + "\", which is not a legal move."
+                setCoachOutput("LLM lost on time-violation rules: it answered with \"" +
+                    r.optString("raw", "?") + "\", which is not a legal move.")
                 bv.enabledTaps = false
                 saveState()
             } else {
@@ -1145,7 +1179,7 @@ class ChessPickerActivity : Activity() {
         }
         if (explainBusy) return
         explainBusy = true
-        coachView.text = "coach thinking\u2026"
+        setCoachOutput("coach thinking\u2026")
         val b64 = android.util.Base64.encodeToString(
             payload.toString().toByteArray(), android.util.Base64.NO_WRAP
         )
@@ -1153,12 +1187,8 @@ class ChessPickerActivity : Activity() {
             val outcome = runCatching { py("chess_pick.explain('" + b64 + "')") }
             ui.post {
                 explainBusy = false
-                val r = outcome.getOrNull()
-                coachView.text = if (r == null || !r.optBoolean("ok")) {
-                    "coach: " + (r?.optString("error") ?: outcome.exceptionOrNull()?.message ?: "?")
-                } else {
-                    "coach (" + r.optString("model") + "): " + r.optString("text")
-                }
+                showCoachResult(outcome)
+                saveState()
             }
         }.start()
     }
