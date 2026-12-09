@@ -140,6 +140,7 @@ class ChessPickerActivity : Activity() {
         }
         askRow.addView(askInput, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         askRow.addView(button("\u27a4") { sendQuestion() })
+        askRow.addView(button("LLM Help") { sendQuestion(strategy = true) })
         root.addView(askRow)
 
         val bar1 = LinearLayout(this).apply {
@@ -819,9 +820,10 @@ class ChessPickerActivity : Activity() {
         saveState()
     }
 
-    /** Free-form question about the position on the board. */
-    private fun sendQuestion() {
-        val question = askInput.text.toString().trim()
+    /** Ask about the position or request a practical plan with one tap. */
+    private fun sendQuestion(strategy: Boolean = false) {
+        val question = if (strategy) "What practical plan should I aim for in this position, and why?"
+            else askInput.text.toString().trim()
         if (question.isEmpty()) return
         if (simFen.isBlank()) {
             setStatus("Open a game first")
@@ -829,18 +831,20 @@ class ChessPickerActivity : Activity() {
         }
         if (busy) return
         busy = true
-        askInput.setText("")
+        if (!strategy) askInput.setText("")
+        val askedFen = simFen
         coachView.text = "coach thinking\u2026"
         val payload = org.json.JSONObject().apply {
-            put("fen", simFen)
+            put("fen", askedFen)
             put("side", simMe)
             put("question", question)
+            put("strategy", strategy)
             val lp = lastPayload
-            if (lp != null && !lp.isNull("odds_after")) {
+            if (!strategy && lp != null && !lp.isNull("odds_after")) {
                 val odds = lp.optDouble("odds_after", Double.NaN)
                 if (!odds.isNaN()) put("odds", odds)
             }
-            if (lp != null && lp.has("best")) put("best", lp.optString("best"))
+            if (!strategy && lp != null && lp.has("best")) put("best", lp.optString("best"))
             val log = currentGame()?.let { sims[it.id]?.moves } ?: emptyList<String>()
             if (log.isNotEmpty()) put("last_move", log.last())
             if (log.size > 1) put("recent", log.takeLast(4).joinToString(", "))
@@ -852,11 +856,16 @@ class ChessPickerActivity : Activity() {
             val outcome = runCatching { py("chess_pick.ask('" + b64 + "')") }
             ui.post {
                 busy = false
+                if (simFen != askedFen) {
+                    if (coachView.text.toString() == "coach thinking\u2026") coachView.text = ""
+                    return@post
+                }
                 val r = outcome.getOrNull()
                 coachView.text = if (r == null || !r.optBoolean("ok")) {
                     "coach: " + (r?.optString("error") ?: outcome.exceptionOrNull()?.message ?: "?")
                 } else {
-                    "you: " + question + "\ncoach (" + r.optString("model") + "): " + r.optString("text")
+                    val prefix = if (strategy) "" else "you: " + question + "\n"
+                    prefix + "coach (" + r.optString("model") + "): " + r.optString("text")
                 }
                 saveState()
             }
