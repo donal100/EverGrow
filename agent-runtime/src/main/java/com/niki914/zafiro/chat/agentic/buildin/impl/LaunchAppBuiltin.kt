@@ -221,7 +221,7 @@ class LaunchAppBuiltin : BuiltinTool() {
     }
 
     companion object {
-        private const val LOG_TAG = "niki914_zafiro_LaunchAppBuiltin"
+        private const val LOG_TAG = "evergrow_LaunchAppBuiltin"
         private const val LAUNCH_TIMEOUT_MS = 10_000L
 
         private const val LAUNCH_APP_SCHEMA = """

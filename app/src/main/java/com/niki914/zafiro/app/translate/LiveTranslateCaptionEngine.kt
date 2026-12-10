@@ -42,7 +42,7 @@ class LiveTranslateCaptionEngine(
 ) {
 
     private companion object {
-        const val TAG = "niki914_zafiro_LiveTranslate"
+        const val TAG = "evergrow_LiveTranslate"
         const val RATE = 16_000
         const val URL = "wss://maas.qwencloudapi.com/api-ws/v1/realtime" +
             "?model=qwen3.8-livetranslate-flash-realtime"

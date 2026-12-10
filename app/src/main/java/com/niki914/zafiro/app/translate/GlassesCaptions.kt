@@ -40,7 +40,7 @@ object CaptionRender {
  */
 object GlassesCaptions {
 
-    private const val TAG = "niki914_zafiro_Glasses"
+    private const val TAG = "evergrow_Glasses"
     /** 屏幕上留几行：眼镜视野有限，太长反而读不过来。 */
     private const val LINES = 5
 

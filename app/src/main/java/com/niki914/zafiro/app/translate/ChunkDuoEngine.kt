@@ -40,7 +40,7 @@ class ChunkDuoEngine(
 ) {
 
     private companion object {
-        const val TAG = "niki914_zafiro_ChunkDuo"
+        const val TAG = "evergrow_ChunkDuo"
         const val RATE_OUT = 16_000
         const val MIN_CHUNK_MS = 1_200
         const val MAX_CHUNK_MS = 6_000

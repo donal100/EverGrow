@@ -32,7 +32,7 @@ class AgentManagerImpl(
 ) : AgentManager {
 
     private companion object {
-        const val LOG_TAG = "niki914_zafiro_AgentManagerImpl"
+        const val LOG_TAG = "evergrow_AgentManagerImpl"
         const val MAX_IDLE_BACKGROUND_AGENTS = 3
     }
 

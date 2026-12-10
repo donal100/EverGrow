@@ -62,14 +62,14 @@ jobs:
       - name: Stage APK
         run: |
           cp app/build/outputs/apk/release/app-release.apk \
-             "Zafiro-${{ steps.version.outputs.name }}.apk"
+             "Evergrow-${{ steps.version.outputs.name }}.apk"
 
       - name: Upload APK artifact
         if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
-          name: Zafiro-${{ steps.version.outputs.name }}
-          path: Zafiro-*.apk
+          name: Evergrow-${{ steps.version.outputs.name }}
+          path: Evergrow-*.apk
           if-no-files-found: error
 
       - name: Create GitHub Release
@@ -78,6 +78,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${{ github.ref_name }}" \
-            Zafiro-*.apk \
+            Evergrow-*.apk \
             --title "${{ github.ref_name }}" \
             --generate-notes

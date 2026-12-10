@@ -42,7 +42,7 @@ import com.niki914.zafiro.settings.model.RuntimeToolValidation as ToolValidation
 import com.niki914.zafiro.settings.model.RuntimeToolValidationOrigin as ToolValidationOrigin
 
 object XRepo {
-    private const val LOG_TAG = "niki914_zafiro_XRepo"
+    private const val LOG_TAG = "evergrow_XRepo"
 
     val mcp: McpApi = McpApi(this)
     val textActions: TextActionApi = TextActionApi(this)
@@ -861,7 +861,7 @@ class LlmConfigsApi internal constructor(
     }
 
     private companion object {
-        private const val LOG_TAG = "niki914_zafiro_LlmConfigs"
+        private const val LOG_TAG = "evergrow_LlmConfigs"
 
         fun newConfigId(): String {
             return "cfg-" + UUID.randomUUID().toString().replace("-", "").take(12)
@@ -1085,7 +1085,7 @@ class TakeoverRulesApi internal constructor(
     private val repo: XRepo,
 ) {
     private companion object {
-        const val LOG_TAG = "niki914_zafiro_TakeoverRules"
+        const val LOG_TAG = "evergrow_TakeoverRules"
     }
 
     suspend fun list(): List<TakeoverRule> {

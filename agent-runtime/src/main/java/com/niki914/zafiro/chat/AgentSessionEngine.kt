@@ -49,7 +49,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 class AgentSessionEngine {
     companion object {
-        const val LOG_TAG = "niki914_zafiro_AgentSessionEngine"
+        const val LOG_TAG = "evergrow_AgentSessionEngine"
         const val NO_IDLE_TIMEOUT_SECONDS = Long.MAX_VALUE / 1000
     }
 

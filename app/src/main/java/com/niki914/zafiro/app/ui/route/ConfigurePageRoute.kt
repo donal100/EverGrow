@@ -16,12 +16,12 @@ import com.niki914.zafiro.app.ui.model.ConfigureScene
 import com.niki914.zafiro.app.ui.model.ConfigureViewModel
 import com.niki914.zafiro.app.ui.nav.ConfigurePage
 import com.niki914.zafiro.app.ui.nav.DonePage
-import com.niki914.zafiro.app.ui.nav.ZafiroPage
+import com.niki914.zafiro.app.ui.nav.EvergrowPage
 
 @Composable
 internal fun ConfigurePageRoute(
     page: ConfigurePage,
-    onPush: (ZafiroPage) -> Unit,
+    onPush: (EvergrowPage) -> Unit,
 ) {
     val viewModel = pageViewModel<ConfigureViewModel>(
         key = page.providerId,

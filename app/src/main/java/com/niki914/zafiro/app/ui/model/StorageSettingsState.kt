@@ -155,7 +155,7 @@ class StorageSettingsViewModel(
     }
 
     private companion object {
-        private const val LOG_TAG = "niki914_zafiro_StorageSettingsViewModel"
+        private const val LOG_TAG = "evergrow_StorageSettingsViewModel"
     }
 }
 

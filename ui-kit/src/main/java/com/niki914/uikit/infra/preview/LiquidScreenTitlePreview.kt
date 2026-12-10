@@ -40,7 +40,7 @@ private fun LiquidScreenTitlePreviewContent(custom: Boolean) {
         title = if (custom) {
             LiquidScreenTitle.Content(chip)
         } else {
-            LiquidScreenTitle.Text("Zafiro")
+            LiquidScreenTitle.Text("Evergrow")
         },
         showLeftButton = false,
     )

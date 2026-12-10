@@ -28,7 +28,7 @@ data class TopBarActionSpec(
     val contentDescription: String? = null,
 )
 
-sealed interface ZafiroPage : Page {
+sealed interface EvergrowPage : Page {
     val titleSpec: PageTitleSpec
     val leftAction: TopBarActionSpec?
     val rightAction: TopBarActionSpec?
@@ -52,7 +52,7 @@ sealed interface ZafiroPage : Page {
 
 enum class TitleBarMode { Pinned, Collapsible }
 
-data object StartupPage : ZafiroPage {
+data object StartupPage : EvergrowPage {
     override val routeKey: String = "startup"
     override val titleSpec: PageTitleSpec = NoTitle
     override val leftAction: TopBarActionSpec? = null
@@ -60,7 +60,7 @@ data object StartupPage : ZafiroPage {
     override val showBlurLayer: Boolean = false
 }
 
-data object OnboardingThemePage : ZafiroPage {
+data object OnboardingThemePage : EvergrowPage {
     override val routeKey: String = "onboarding-theme"
     override val titleSpec: PageTitleSpec = ResTitle(R.string.ui_settings_general_group_appearance)
 
@@ -71,7 +71,7 @@ data object OnboardingThemePage : ZafiroPage {
     override val titleMode: TitleBarMode = TitleBarMode.Collapsible
 }
 
-data object ProviderPickPage : ZafiroPage {
+data object ProviderPickPage : EvergrowPage {
     override val routeKey: String = "provider-pick"
     override val titleSpec: PageTitleSpec = ResTitle(R.string.ui_onboard_provider_pick_title)
     override val leftAction: TopBarActionSpec =
@@ -79,7 +79,7 @@ data object ProviderPickPage : ZafiroPage {
     override val rightAction: TopBarActionSpec? = null
 }
 
-data object SettingsProviderPickPage : ZafiroPage {
+data object SettingsProviderPickPage : EvergrowPage {
     override val routeKey: String = "settings-provider-pick"
     override val titleSpec: PageTitleSpec = ResTitle(R.string.ui_onboard_provider_pick_title)
     override val leftAction: TopBarActionSpec =
@@ -90,7 +90,7 @@ data object SettingsProviderPickPage : ZafiroPage {
 data class ConfigurePage(
     val providerId: String? = null,
     val explicitTitleSpec: PageTitleSpec? = null,
-) : ZafiroPage {
+) : EvergrowPage {
     override val routeKey: String = if (providerId == null) "configure" else "configure:$providerId"
     override val titleSpec: PageTitleSpec =
         explicitTitleSpec ?: ResTitle(R.string.ui_onboard_configure_title)
@@ -104,7 +104,7 @@ data class SavedConfigDetailPage(
     val configId: String?,
     val configName: String,
     val providerId: String? = null,
-) : ZafiroPage {
+) : EvergrowPage {
     val isCreating: Boolean
         get() = configId == null
     override val routeKey: String = "saved-config-detail:${configId ?: providerId ?: "new"}"
@@ -116,7 +116,7 @@ data class SavedConfigDetailPage(
     override val rightAction: TopBarActionSpec? = null
 }
 
-data object DonePage : ZafiroPage {
+data object DonePage : EvergrowPage {
     override val routeKey: String = "done"
     override val titleSpec: PageTitleSpec = NoTitle
     override val leftAction: TopBarActionSpec =
@@ -124,7 +124,7 @@ data object DonePage : ZafiroPage {
     override val rightAction: TopBarActionSpec? = null
 }
 
-data object OnboardingPreferencesPage : ZafiroPage {
+data object OnboardingPreferencesPage : EvergrowPage {
     override val routeKey: String = "onboarding-preferences"
     override val titleSpec: PageTitleSpec = ResTitle(R.string.ui_onboard_preferences_title)
     override val leftAction: TopBarActionSpec =
@@ -133,7 +133,7 @@ data object OnboardingPreferencesPage : ZafiroPage {
     override val titleMode: TitleBarMode = TitleBarMode.Collapsible
 }
 
-data object HomePage : ZafiroPage {
+data object HomePage : EvergrowPage {
     override val routeKey: String = "home"
     override val titleSpec: PageTitleSpec = ResTitle(R.string.ui_home_title)
     override val leftAction: TopBarActionSpec? = null
@@ -143,14 +143,14 @@ data object HomePage : ZafiroPage {
     )
 }
 
-data object ConversationHistoryPage : ZafiroPage {
+data object ConversationHistoryPage : EvergrowPage {
     override val routeKey: String = "conversation-history"
     override val titleSpec: PageTitleSpec = ResTitle(R.string.ui_conversation_history_title)
     override val leftAction: TopBarActionSpec? = null
     override val rightAction: TopBarActionSpec? = null
 }
 
-data object SettingsHomePage : ZafiroPage {
+data object SettingsHomePage : EvergrowPage {
     override val routeKey: String = "settings-home"
     override val titleSpec: PageTitleSpec = ResTitle(R.string.ui_settings_title)
     override val leftAction: TopBarActionSpec =
@@ -160,9 +160,9 @@ data object SettingsHomePage : ZafiroPage {
 }
 
 data class SettingsDetailPage(
-    val group: ZafiroSettingsGroup,
+    val group: EvergrowSettingsGroup,
     val explicitTitleSpec: PageTitleSpec? = null,
-) : ZafiroPage {
+) : EvergrowPage {
     override val routeKey: String = "settings-detail:${group.routeSuffix}"
     override val titleSpec: PageTitleSpec = explicitTitleSpec ?: ResTitle(group.titleRes)
     override val leftAction: TopBarActionSpec =
@@ -177,7 +177,7 @@ data class McpServerDetailPage(
     val serverName: String,
     val serverIndex: Int,
     val isCreating: Boolean = false,
-) : ZafiroPage {
+) : EvergrowPage {
     override val routeKey: String = "mcp-server-detail:$serverIndex:$serverName"
     override val titleSpec: PageTitleSpec = TextTitle(serverName)
     override val leftAction: TopBarActionSpec =
@@ -190,7 +190,7 @@ data class TextActionDetailPage(
     val actionName: String,
     val actionIndex: Int,
     val isCreating: Boolean = false,
-) : ZafiroPage {
+) : EvergrowPage {
     override val routeKey: String = "text-action-detail:$actionIndex:$actionName"
     override val titleSpec: PageTitleSpec = TextTitle(actionName)
     override val leftAction: TopBarActionSpec =
@@ -203,7 +203,7 @@ data class ExecutionRuleDetailPage(
     val ruleName: String,
     val ruleIndex: Int,
     val isCreating: Boolean = false,
-) : ZafiroPage {
+) : EvergrowPage {
     override val routeKey: String = "execution-rule-detail:$ruleIndex:$ruleName"
     override val titleSpec: PageTitleSpec = TextTitle(ruleName)
     override val leftAction: TopBarActionSpec =
@@ -211,7 +211,7 @@ data class ExecutionRuleDetailPage(
     override val rightAction: TopBarActionSpec? = null
 }
 
-data object PromptEditPage : ZafiroPage {
+data object PromptEditPage : EvergrowPage {
     override val routeKey: String = "prompt-edit"
     override val titleSpec: PageTitleSpec = ResTitle(R.string.ui_settings_configure_prompt_label)
     override val leftAction: TopBarActionSpec =
@@ -219,7 +219,7 @@ data object PromptEditPage : ZafiroPage {
     override val rightAction: TopBarActionSpec? = null
 }
 
-data object CustomPyToolsPage : ZafiroPage {
+data object CustomPyToolsPage : EvergrowPage {
     override val routeKey: String = "custom-py-tools"
     override val titleSpec: PageTitleSpec = ResTitle(R.string.custom_py_tool_page_title)
     override val leftAction: TopBarActionSpec =
@@ -232,7 +232,7 @@ data class CustomPyToolDetailPage(
     val toolName: String,
     val toolIndex: Int,
     val isCreating: Boolean = false,
-) : ZafiroPage {
+) : EvergrowPage {
     override val routeKey: String = "custom-py-tool-detail:$toolIndex:$toolName"
     override val titleSpec: PageTitleSpec = TextTitle(toolName)
     override val leftAction: TopBarActionSpec =
@@ -244,7 +244,7 @@ data class CustomPyToolDetailPage(
 data class SkillDetailPage(
     val skillId: String,
     val skillTitle: String,
-) : ZafiroPage {
+) : EvergrowPage {
     override val routeKey: String = "skill-detail:$skillId"
     override val titleSpec: PageTitleSpec = TextTitle(skillTitle)
     override val leftAction: TopBarActionSpec =
@@ -254,7 +254,7 @@ data class SkillDetailPage(
 
 data class BuiltinToolGroupDetailPage(
     val groupId: String,
-) : ZafiroPage {
+) : EvergrowPage {
     override val routeKey: String = "builtin-tool-group:$groupId"
     override val titleSpec: PageTitleSpec = ResTitle(
         BuiltinToolGroups.find(groupId)?.titleRes
@@ -266,7 +266,7 @@ data class BuiltinToolGroupDetailPage(
     override val titleMode: TitleBarMode = TitleBarMode.Collapsible
 }
 
-data object MarkdownScalePage : ZafiroPage {
+data object MarkdownScalePage : EvergrowPage {
     override val routeKey: String = "markdown-scale"
     override val titleSpec: PageTitleSpec = ResTitle(R.string.ui_settings_markdown_scale_title)
     override val leftAction: TopBarActionSpec =

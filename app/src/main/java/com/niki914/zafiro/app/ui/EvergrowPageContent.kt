@@ -26,7 +26,7 @@ import com.niki914.zafiro.app.ui.nav.SettingsProviderPickPage
 import com.niki914.zafiro.app.ui.nav.SkillDetailPage
 import com.niki914.zafiro.app.ui.nav.StartupPage
 import com.niki914.zafiro.app.ui.nav.TextActionDetailPage
-import com.niki914.zafiro.app.ui.nav.ZafiroPage
+import com.niki914.zafiro.app.ui.nav.EvergrowPage
 import com.niki914.zafiro.app.ui.route.BuiltinToolGroupDetailRoute
 import com.niki914.zafiro.app.ui.route.ConfigurePageRoute
 import com.niki914.zafiro.app.ui.route.ConversationHistoryPageRoute
@@ -48,16 +48,16 @@ import com.niki914.zafiro.app.ui.route.StartupPageRoute
 import com.niki914.zafiro.app.ui.route.TextActionDetailRoute
 
 @Composable
-fun ZafiroPageContent(
-    entry: NavigationEntry<ZafiroPage>,
+fun EvergrowPageContent(
+    entry: NavigationEntry<EvergrowPage>,
     startupAssistantUi: StartupAssistantUi,
     isTopPage: Boolean = true,
-    onPush: (ZafiroPage) -> Unit,
-    onPushFromLeft: (ZafiroPage) -> Unit,
+    onPush: (EvergrowPage) -> Unit,
+    onPushFromLeft: (EvergrowPage) -> Unit,
     onPop: () -> Unit,
     onPopMultiple: (Int) -> Unit,
     onPopToRight: () -> Unit,
-    onResetTo: (ZafiroPage) -> Unit,
+    onResetTo: (EvergrowPage) -> Unit,
     selectedConversationId: String?,
     onConversationSelected: (String) -> Unit,
     onConversationSelectionConsumed: (String) -> Unit,

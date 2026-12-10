@@ -46,7 +46,7 @@ object Translator {
         Thread(r, "caption-subs").apply { isDaemon = true }
     }
 
-    private const val LOG_TAG = "niki914_zafiro_Translator"
+    private const val LOG_TAG = "evergrow_Translator"
     private const val BASE = "https://maas.qwencloudapi.com"
     private const val TRANSLATE_MODEL = "qwen3-livetranslate-flash"
 

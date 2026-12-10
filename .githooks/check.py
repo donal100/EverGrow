@@ -46,7 +46,7 @@ NARRATIVE = re.compile(
 TARGET_SUFFIX = ".kt"
 
 # 日志 TAG 必须以此开头（现存 59 个 tag 常量全部合规）。
-LOG_TAG_PREFIX = "niki914_zafiro_"
+LOG_TAG_PREFIX = "evergrow_"
 
 # 会被当成日志 TAG 的常量名（小写后比较）。TAG_PREFIX 之类不在内。
 TAGISH_NAMES = ("tag", "log_tag", "logtag", "logging_tag")

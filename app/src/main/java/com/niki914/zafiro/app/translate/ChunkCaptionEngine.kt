@@ -33,7 +33,7 @@ class ChunkCaptionEngine(
 ) {
 
     private companion object {
-        const val TAG = "niki914_zafiro_ChunkCaption"
+        const val TAG = "evergrow_ChunkCaption"
         const val RATE_OUT = 16_000
         const val CHUNK_MS = 3_000
         /** 低于这个响度的一整片直接丢掉：房间底噪不值得上传。 */

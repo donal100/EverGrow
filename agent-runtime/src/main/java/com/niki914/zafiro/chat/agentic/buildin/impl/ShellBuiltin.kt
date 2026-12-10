@@ -198,7 +198,7 @@ open class ShellBuiltin(
     }
 
     companion object {
-        private const val LOG_TAG = "niki914_zafiro_ShellBuiltin"
+        private const val LOG_TAG = "evergrow_ShellBuiltin"
         const val DEFAULT_ALIAS = "default"
         const val DEFAULT_IDENTITY = "user"
         private const val DEFAULT_TIMEOUT_SEC = 30L

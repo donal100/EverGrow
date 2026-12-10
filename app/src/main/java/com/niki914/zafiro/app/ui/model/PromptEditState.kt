@@ -43,7 +43,7 @@ class PromptEditViewModel : ComposeMVIViewModel<
         >() {
 
     private companion object {
-        private const val LOG_TAG = "niki914_zafiro_PromptEditViewModel"
+        private const val LOG_TAG = "evergrow_PromptEditViewModel"
     }
 
     override fun initUiState(): PromptEditUiState = PromptEditUiState()

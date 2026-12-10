@@ -45,7 +45,7 @@ class DuoStreamEngine(
 ) {
 
     private companion object {
-        const val TAG = "niki914_zafiro_DuoStream"
+        const val TAG = "evergrow_DuoStream"
         const val RATE_OUT = 16_000
         const val CAP_RATE = 48_000
         const val BLEED = 0.12f

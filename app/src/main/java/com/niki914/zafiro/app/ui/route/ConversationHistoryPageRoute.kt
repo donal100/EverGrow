@@ -56,7 +56,7 @@ internal fun ConversationHistoryPageRoute(
                 is ConversationHistoryEffect.OpenConversation ->
                     latestOnConversationSelected(effect.id)
 
-                // 活动会话的删除由宿主（ZafiroApp）执行，完成后回报结果，再走与普通删除一致的收尾。
+                // 活动会话的删除由宿主（EvergrowApp）执行，完成后回报结果，再走与普通删除一致的收尾。
                 is ConversationHistoryEffect.DeleteActiveConversation ->
                     runCatching { latestOnCurrentConversationDeleted(effect.id) }
                         .onSuccess {

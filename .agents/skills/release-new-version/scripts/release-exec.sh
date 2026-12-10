@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# release-exec.sh — Automate Phase 4 (and optional Phase 5) of Zafiro releases.
+# release-exec.sh — Automate Phase 4 (and optional Phase 5) of Evergrow releases.
 #
 # Usage:
 #   release-exec.sh <version_code> <version_name> <notes_file> [--xposed]
@@ -41,7 +41,7 @@ XPOSED_TAG="${VERSION_CODE}-${VERSION_NAME}"
 RELEASE_TITLE="Release - ${VERSION_NAME}"
 
 echo "================================================="
-echo " Zafiro Automated Release Execution"
+echo " Evergrow Automated Release Execution"
 echo " Version: ${VERSION_NAME} (code: ${VERSION_CODE})"
 echo " Main Tag: ${TAG_NAME}"
 if [ "$PUBLISH_XPOSED" = true ]; then

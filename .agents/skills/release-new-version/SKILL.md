@@ -1,11 +1,11 @@
 ---
 name: release-new-version
-description: Use when the user wants to release a new Zafiro version — drafting bilingual release notes, deciding the next version number, bumping app/build.gradle.kts, tagging, and publishing to GitHub (main repo, optionally the Xposed repo).
+description: Use when the user wants to release a new Evergrow version — drafting bilingual release notes, deciding the next version number, bumping app/build.gradle.kts, tagging, and publishing to GitHub (main repo, optionally the Xposed repo).
 ---
 
 # Release New Version
 
-Release workflow for Zafiro.
+Release workflow for Evergrow.
 
 Repos involved:
 

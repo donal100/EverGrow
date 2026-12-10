@@ -28,7 +28,7 @@ import com.niki914.zafiro.service.requireService
  */
 object TurnNotificationManager {
 
-    private const val TAG = "niki914_zafiro_TurnNotificationManager"
+    private const val TAG = "evergrow_TurnNotificationManager"
 
     @Volatile
     var visibleConversationId: String? = null

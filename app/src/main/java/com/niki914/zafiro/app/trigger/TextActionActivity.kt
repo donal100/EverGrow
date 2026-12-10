@@ -36,7 +36,7 @@ import kotlinx.coroutines.runBlocking
 import java.util.UUID
 
 /**
- * ACTION_PROCESS_TEXT 入口：系统文本选择菜单里的「Zafiro」。
+ * ACTION_PROCESS_TEXT 入口：系统文本选择菜单里的「Evergrow」。
  *
  * 一次性透明 Activity，不驻留、不进最近任务。流程：
  * 解析选中文本 → 弹 OptionSheet 选动作 → 截图（按需及状态机补偿）→ 建新会话并启动持久化 Task Agent
@@ -190,7 +190,7 @@ class TextActionActivity : ComponentActivity() {
     }
 
     private companion object {
-        private const val LOG_TAG = "niki914_zafiro_TextActionActivity"
+        private const val LOG_TAG = "evergrow_TextActionActivity"
         private const val MIN_DISMISS_DELAY_MS = 350L
     }
 }

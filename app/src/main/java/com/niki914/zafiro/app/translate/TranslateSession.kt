@@ -73,7 +73,7 @@ class TranslateSession(
             val mic = usb ?: AudioRouter.builtInMic(ctx)
             mic?.let { rec.setPreferredDevice(it) }
             Logger.i(
-                "niki914_zafiro_TranslateSession",
+                "evergrow_TranslateSession",
                 "mic pref type=" + (mic?.type ?: -1) + " name=" + (mic?.productName ?: "?"),
             )
         }

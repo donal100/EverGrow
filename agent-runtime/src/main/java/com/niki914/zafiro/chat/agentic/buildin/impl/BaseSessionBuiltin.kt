@@ -812,7 +812,7 @@ abstract class BaseSessionBuiltin(
     }
 
     companion object {
-        private const val LOG_TAG = "niki914_zafiro_BaseSessionBuiltin"
+        private const val LOG_TAG = "evergrow_BaseSessionBuiltin"
         private const val DEFAULT_TIMEOUT_SEC = 30L
         private const val POLL_INTERVAL_MS = 50L
 

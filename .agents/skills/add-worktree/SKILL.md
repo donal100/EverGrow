@@ -1,15 +1,15 @@
 ---
 name: add-worktree
-description: Use when the user wants to start work in a new git worktree — "new worktree", "spin up a worktree/branch for this", "work on X in another worktree", "branch this off". Names the branch from the request and creates `<repo parent>/zafiro-worktrees/<branch>` off origin/main.
+description: Use when the user wants to start work in a new git worktree — "new worktree", "spin up a worktree/branch for this", "work on X in another worktree", "branch this off". Names the branch from the request and creates `<repo parent>/evergrow-worktrees/<branch>` off origin/main.
 ---
 
 # Add Worktree
 
 Worktrees live in a sibling directory of the primary repo, one directory per branch:
 
-    <parent of primary repo>/zafiro-worktrees/<branch name>
+    <parent of primary repo>/evergrow-worktrees/<branch name>
 
-The directory is the branch name, character for character. A slashed name (`fix/latex-render`) nests: `zafiro-worktrees/fix/latex-render`. `dev-to-main` at `/Users/niki/.repo/android/zafiro-worktrees/dev-to-main` is a lived example of the layout.
+The directory is the branch name, character for character. A slashed name (`fix/latex-render`) nests: `evergrow-worktrees/fix/latex-render`. `dev-to-main` at `/Users/niki/.repo/android/evergrow-worktrees/dev-to-main` is a lived example of the layout.
 
 ## 1 — Name the branch from the requirement
 
@@ -33,12 +33,12 @@ The summary comes from what the user asked for. If the user asked for a worktree
 
 ```bash
 REPO=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")   # primary repo, even from inside a worktree
-WT_ROOT="$(dirname "$REPO")/zafiro-worktrees"
+WT_ROOT="$(dirname "$REPO")/evergrow-worktrees"
 BRANCH=fix/latex-blank-render          # from step 1
 git worktree list                      # refuse to reuse a path or branch already listed
 ```
 
-Derive `WT_ROOT` from the primary repo; do not hardcode an absolute path. Use `--git-common-dir`, not `--show-toplevel`: inside a worktree `--show-toplevel` returns that worktree, which nests `zafiro-worktrees/...` inside itself.
+Derive `WT_ROOT` from the primary repo; do not hardcode an absolute path. Use `--git-common-dir`, not `--show-toplevel`: inside a worktree `--show-toplevel` returns that worktree, which nests `evergrow-worktrees/...` inside itself.
 
 ## 3 — Create it
 

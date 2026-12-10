@@ -102,5 +102,5 @@ internal object ShellGrants {
             .distinct()
             .joinToString(":")
 
-    private const val TAG = "niki914_zafiro_ShellGrants"
+    private const val TAG = "evergrow_ShellGrants"
 }

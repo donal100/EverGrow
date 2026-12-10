@@ -70,7 +70,7 @@ import com.niki914.zafiro.app.ui.nav.ResTitle
 import com.niki914.zafiro.app.ui.nav.TextTitle
 import com.niki914.zafiro.app.ui.nav.TitleBarMode
 import com.niki914.zafiro.app.ui.nav.TopBarActionSpec
-import com.niki914.zafiro.app.ui.nav.ZafiroPage
+import com.niki914.zafiro.app.ui.nav.EvergrowPage
 import com.niki914.zafiro.business.application.ApplicationService
 import com.niki914.zafiro.repo.XRepo
 import com.niki914.zafiro.service.findService
@@ -78,7 +78,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-fun ZafiroApp(
+fun EvergrowApp(
     startupAssistantUi: StartupAssistantUi,
     launchDecision: AppLaunchDecision,
 ) {
@@ -113,7 +113,7 @@ fun ZafiroApp(
     }
     var activeConversationId by remember { mutableStateOf<String?>(null) }
     val initialPage = launchDecision.initialPage
-    val controller = rememberNavigationController<ZafiroPage>(initialPage = initialPage)
+    val controller = rememberNavigationController<EvergrowPage>(initialPage = initialPage)
     val navigator = controller.navigator
     val saveableStateHolder = rememberSaveableStateHolder()
 
@@ -162,17 +162,17 @@ fun ZafiroApp(
         showBlurLayer = currentPage.showBlurLayer,
     )
 
-    fun push(page: ZafiroPage) {
+    fun push(page: EvergrowPage) {
         closeChromeMenu()
         navigator.push(page)
     }
 
-    fun pushFromLeft(page: ZafiroPage) {
+    fun pushFromLeft(page: EvergrowPage) {
         closeChromeMenu()
         navigator.push(page, direction = TitleDirection.Back)
     }
 
-    fun resetTo(page: ZafiroPage) {
+    fun resetTo(page: EvergrowPage) {
         closeChromeMenu()
         navigator.resetTo(page)
     }
@@ -387,7 +387,7 @@ fun ZafiroApp(
                                 LocalPageTitle provides resolveTitle(entry.page.titleSpec),
                             ) {
                                 saveableStateHolder.SaveableStateProvider(entry.id) {
-                                    ZafiroPageContent(
+                                    EvergrowPageContent(
                                         entry = entry,
                                         startupAssistantUi = startupAssistantUi,
                                         isTopPage = (currentEntry.id == entry.id),
@@ -452,7 +452,7 @@ fun ZafiroApp(
 @Composable
 private fun resolveScreenTitle(
     chrome: PageChromeContribution,
-    page: ZafiroPage,
+    page: EvergrowPage,
     entryId: String,
 ): LiquidScreenTitle {
     val key = chrome.titleKey ?: entryId

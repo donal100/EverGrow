@@ -37,7 +37,7 @@ internal class CoordinatedAgentControl(
     )
 
     private companion object {
-        const val LOG_TAG = "niki914_zafiro_CoordinatedAgentControl"
+        const val LOG_TAG = "evergrow_CoordinatedAgentControl"
     }
 
     private val registeredApprovers = CopyOnWriteArrayList<Approver>()

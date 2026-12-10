@@ -115,7 +115,7 @@ internal fun buildIssueUri(title: String, body: String): String {
     return Uri.Builder()
         .scheme("https")
         .authority("github.com")
-        .path("/niki914/zafiro/issues/new")
+        .path("/donal100/EverGrow/issues/new")
         .appendQueryParameter("title", title)
         .appendQueryParameter("body", body)
         .build()

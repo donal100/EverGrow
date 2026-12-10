@@ -61,6 +61,23 @@ class SkillApi internal constructor(
             } catch (_: IOException) {
                 emptyList()
             }
+            // Retire the previous bundled name only if its definition was not edited.
+            // Leave user-modified skills and any additional files alone.
+            if ("evergrow-config" in assetEntries) {
+                val oldDir = File(skillsTargetDir, "zafiro-config")
+                val oldDefinition = File(oldDir, SKILL_FILE_NAME)
+                val oldMarker = File(oldDir, SEED_MARKER_FILE_NAME)
+                val marker = runCatching { oldMarker.readText().trim() }.getOrNull()
+                val digest = hashFile(oldDefinition)
+                if (digest != null && (digest == marker || digest == "81719f13be64ebcdf8bdb82aac8d6ab9afd8dccf15422918e49f1adc62a8ac73") &&
+                    oldDir.list()?.toSet() in setOf(setOf(SKILL_FILE_NAME), setOf(SKILL_FILE_NAME, SEED_MARKER_FILE_NAME))
+                ) {
+                    if (oldDefinition.delete()) {
+                        oldMarker.delete()
+                        oldDir.delete()
+                    }
+                }
+            }
             for (skillId in assetEntries) {
                 val targetDir = File(skillsTargetDir, skillId)
                 val assetDir = "$DEFAULT_SKILLS_ASSET_PATH/$skillId"

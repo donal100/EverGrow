@@ -1,10 +1,10 @@
 ---
 name: evergrow-dev
-description: Build, compile and ship the Evergrow fork of Zafiro — Gradle/Chaquopy build,
+description: Build, compile and ship the Evergrow fork of Evergrow — Gradle/Chaquopy build,
   GitHub Actions CI, signing keystore, and getting the APK onto the phone. Use this skill
   whenever the task involves Evergrow, building or compiling an APK, running/fixing CI,
   Gradle or Chaquopy errors, the debug keystore, release/install steps, or anything about
-  maintaining this Evergrow fork of Zafiro — even if the user only says "build it" or
+  maintaining this Evergrow fork of Evergrow — even if the user only says "build it" or
   "why did CI fail".
 ---
 
@@ -109,7 +109,7 @@ causes 1 and 2; only running the comparison closes 3, so make it emit its result
   activity to the foreground.
 - App label: `app_name` exists in `values/`, `values-en/`, `values-es/`, `values-ja/`, `values-ru/`
   and `values+b+zh+Hant/`. Editing only `values/` changes nothing on an English device because
-  `values-en` wins. English is renamed; the other locales still say Zafiro.
+  `values-en` wins. English is renamed; the other locales still say Evergrow.
 - Anything written straight to `/storage/emulated/0/` is invisible to Files and WhatsApp pickers
   until MediaStore is told about it.
 

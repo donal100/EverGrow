@@ -33,7 +33,7 @@ import com.niki914.zafiro.app.ui.model.ThemeSettingsEffect
 import com.niki914.zafiro.app.ui.model.ThemeSettingsIntent
 import com.niki914.zafiro.app.ui.model.ThemeSettingsViewModel
 import com.niki914.zafiro.app.ui.nav.MarkdownScalePage
-import com.niki914.zafiro.app.ui.nav.ZafiroPage
+import com.niki914.zafiro.app.ui.nav.EvergrowPage
 import com.niki914.zafiro.repo.XRepo
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -102,7 +102,7 @@ private fun languageOptions(): List<LanguageOption> {
 fun ThemeSettingsContent(
     viewModel: ThemeSettingsViewModel = pageViewModel(),
     contentBottomPadding: Dp? = null,
-    onPush: (ZafiroPage) -> Unit,
+    onPush: (EvergrowPage) -> Unit,
 ) {
     val uiState by viewModel.uiStateFlow.collectAsState()
     val scope = rememberCoroutineScope()

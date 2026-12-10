@@ -204,7 +204,7 @@ class App : Application() {
                 am.setBluetoothScoOn(false)
                 am.setSpeakerphoneOn(false)
                 am.setMode(android.media.AudioManager.MODE_NORMAL)
-                Logger.i("niki914_zafiro_AudioReset", "reset audio mode to NORMAL (was " + am.getMode() + ")")
+                Logger.i("evergrow_AudioReset", "reset audio mode to NORMAL (was " + am.getMode() + ")")
             }
         }
     }

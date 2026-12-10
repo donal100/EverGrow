@@ -22,7 +22,7 @@ internal class ToolRegistrySynchronizer(
     private val currentTools: () -> ResolvedTools?,
 ) {
     private companion object {
-        const val LOG_TAG = "niki914_zafiro_ToolRegistrySynchronizer"
+        const val LOG_TAG = "evergrow_ToolRegistrySynchronizer"
     }
 
     val toolRegistry: ToolRegistry = DefaultToolRegistry()

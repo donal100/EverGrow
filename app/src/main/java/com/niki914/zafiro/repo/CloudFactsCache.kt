@@ -8,7 +8,7 @@ import com.niki914.zafiro.repo.SettingsJsonCodecUtils.parseObject
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-private const val LOG_TAG = "niki914_zafiro_CloudFactsCache"
+private const val LOG_TAG = "evergrow_CloudFactsCache"
 
 /** 单个模型的云端事实；任一字段缺失都允许（各 Provider 的 /models 返回的字段不一样）。 */
 data class CloudModelFacts(

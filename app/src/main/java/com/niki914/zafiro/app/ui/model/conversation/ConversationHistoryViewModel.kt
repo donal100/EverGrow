@@ -64,7 +64,7 @@ sealed interface ConversationHistoryEffect {
     /** 打开某个会话；分叉产生的新会话也走这里。 */
     data class OpenConversation(val id: String) : ConversationHistoryEffect
 
-    /** 删除的是当前活动会话，须交由 route 转给宿主（ZafiroApp）处理。 */
+    /** 删除的是当前活动会话，须交由 route 转给宿主（EvergrowApp）处理。 */
     data class DeleteActiveConversation(val id: String) : ConversationHistoryEffect
 }
 

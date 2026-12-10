@@ -15,7 +15,7 @@ import com.niki914.zafiro.api.text.TurnTextComposer
  */
 internal class TurnPrefixComposer {
     private companion object {
-        const val LOG_TAG = "niki914_zafiro_TurnPrefixComposer"
+        const val LOG_TAG = "evergrow_TurnPrefixComposer"
     }
 
     @Volatile

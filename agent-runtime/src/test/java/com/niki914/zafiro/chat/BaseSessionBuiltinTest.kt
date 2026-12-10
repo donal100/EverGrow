@@ -490,7 +490,7 @@ class BaseSessionBuiltinTest {
 
     @Test
     fun handleCommand_truncatesOversizedOutputAndExportsFullText() = runTest {
-        val exportDir = Files.createTempDirectory("zafiro-tool-output").toFile()
+        val exportDir = Files.createTempDirectory("evergrow-tool-output").toFile()
         try {
             val tool = TestSessionBuiltin().apply {
                 exportDirOverride = exportDir

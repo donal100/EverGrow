@@ -6,7 +6,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.Request
 import java.util.concurrent.TimeUnit
 
-private const val LOG_TAG = "niki914_zafiro_OpenRouterCatalogApi"
+private const val LOG_TAG = "evergrow_OpenRouterCatalogApi"
 
 /**
  * OpenRouter 公共目录（免鉴权）：App 启动预热抓一次，配置页与运行时都只查本地缓存。

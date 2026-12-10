@@ -26,7 +26,7 @@ import java.time.format.DateTimeFormatter
  */
 object DebugLogFile {
 
-    private const val LOG_TAG = "niki914_zafiro_DebugLogFile"
+    private const val LOG_TAG = "evergrow_DebugLogFile"
     private const val DIR_NAME = "logs"
     private const val MAX_FILE_BYTES = 8L * 1024 * 1024
 

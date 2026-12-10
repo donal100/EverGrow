@@ -39,7 +39,7 @@ import com.niki914.zafiro.app.ui.model.AboutSettingsViewModel
 import com.niki914.zafiro.app.ui.model.buildIssueUri
 
 private const val ABOUT_SETTINGS_ROW_ID_PREFIX = "about.item."
-private const val LOG_TAG = "niki914_zafiro_AboutSettings"
+private const val LOG_TAG = "evergrow_AboutSettings"
 
 @Composable
 fun AboutSettingsContent() {

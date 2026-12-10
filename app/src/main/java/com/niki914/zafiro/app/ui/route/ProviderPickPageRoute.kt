@@ -6,11 +6,11 @@ import com.niki914.zafiro.app.ui.content.SelectionPageContent
 import com.niki914.zafiro.app.ui.model.ProviderSpecs
 import com.niki914.zafiro.app.ui.nav.ConfigurePage
 import com.niki914.zafiro.app.ui.nav.TextTitle
-import com.niki914.zafiro.app.ui.nav.ZafiroPage
+import com.niki914.zafiro.app.ui.nav.EvergrowPage
 
 @Composable
 internal fun ProviderPickPageRoute(
-    onPush: (ZafiroPage) -> Unit,
+    onPush: (EvergrowPage) -> Unit,
 ) {
     SelectionPageContent(
         options = ProviderSpecs.all.map { spec ->

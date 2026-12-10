@@ -50,7 +50,7 @@ class McpServiceSettingsViewModel :
     ComposeMVIViewModel<McpServiceSettingsIntent, McpServiceSettingsUiState, McpServiceSettingsEffect>() {
 
     private companion object {
-        private const val LOG_TAG = "niki914_zafiro_McpServiceSettingsViewModel"
+        private const val LOG_TAG = "evergrow_McpServiceSettingsViewModel"
         private const val MIN_PORT = RuntimeMcpServiceConfig.MIN_PORT
         private const val MAX_PORT = RuntimeMcpServiceConfig.MAX_PORT
 

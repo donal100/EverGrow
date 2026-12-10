@@ -41,8 +41,8 @@ import java.lang.ref.WeakReference
  */
 object AgentWakeLockController {
 
-    private const val LOG_TAG = "niki914_zafiro_AgentWakeLockController"
-    private const val WAKE_LOCK_TAG = "zafiro:agent_execution_wakelock"
+    private const val LOG_TAG = "evergrow_AgentWakeLockController"
+    private const val WAKE_LOCK_TAG = "evergrow:agent_execution_wakelock"
     private const val MAX_WAKE_LOCK_TIMEOUT_MS = 15 * 60 * 1000L
 
     private val mutex = Mutex()

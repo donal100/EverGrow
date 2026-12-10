@@ -15,13 +15,13 @@ import com.niki914.zafiro.app.ui.nav.SavedConfigDetailPage
 import com.niki914.zafiro.app.ui.nav.SettingsProviderPickPage
 import com.niki914.zafiro.app.ui.nav.SkillDetailPage
 import com.niki914.zafiro.app.ui.nav.TextActionDetailPage
-import com.niki914.zafiro.app.ui.nav.ZafiroPage
-import com.niki914.zafiro.app.ui.nav.ZafiroSettingsGroup
+import com.niki914.zafiro.app.ui.nav.EvergrowPage
+import com.niki914.zafiro.app.ui.nav.EvergrowSettingsGroup
 
 @Composable
 fun SettingsDetailPageContent(
-    group: ZafiroSettingsGroup,
-    onPush: (ZafiroPage) -> Unit,
+    group: EvergrowSettingsGroup,
+    onPush: (EvergrowPage) -> Unit,
     onBack: () -> Unit,
 ) {
     val viewModel = pageViewModel<SettingsViewModel>()
@@ -31,7 +31,7 @@ fun SettingsDetailPageContent(
         return
     }
 
-    if (group == ZafiroSettingsGroup.ModelConfig) {
+    if (group == EvergrowSettingsGroup.ModelConfig) {
         ModelConfigSettingsContent(
             onBack = onBack,
             onOpenProviderPick = {
@@ -47,7 +47,7 @@ fun SettingsDetailPageContent(
         return
     }
 
-    if (group == ZafiroSettingsGroup.Tools) {
+    if (group == EvergrowSettingsGroup.Tools) {
         BuiltinToolsSettingsContent(
             onOpenGroupDetail = { groupId ->
                 onPush(BuiltinToolGroupDetailPage(groupId))
@@ -56,7 +56,7 @@ fun SettingsDetailPageContent(
         return
     }
 
-    if (group == ZafiroSettingsGroup.Skills) {
+    if (group == EvergrowSettingsGroup.Skills) {
         SkillsSettingsContent(
             onOpenSkillDetail = { id, title ->
                 onPush(SkillDetailPage(id, title))
@@ -65,7 +65,7 @@ fun SettingsDetailPageContent(
         return
     }
 
-    if (group == ZafiroSettingsGroup.Mcp) {
+    if (group == EvergrowSettingsGroup.Mcp) {
         McpSettingsContent(
             onOpenServerDetail = { name, index, isCreating ->
                 onPush(McpServerDetailPage(name, index, isCreating))
@@ -74,7 +74,7 @@ fun SettingsDetailPageContent(
         return
     }
 
-    if (group == ZafiroSettingsGroup.Actions) {
+    if (group == EvergrowSettingsGroup.Actions) {
         TextActionsSettingsContent(
             onOpenActionDetail = { title, index, isCreating ->
                 onPush(TextActionDetailPage(title, index, isCreating))
@@ -83,42 +83,42 @@ fun SettingsDetailPageContent(
         return
     }
 
-    if (group == ZafiroSettingsGroup.McpService) {
+    if (group == EvergrowSettingsGroup.McpService) {
         McpServiceSettingsContent()
         return
     }
 
-    if (group == ZafiroSettingsGroup.Theme) {
+    if (group == EvergrowSettingsGroup.Theme) {
         ThemeSettingsContent(onPush = onPush)
         return
     }
 
-    if (group == ZafiroSettingsGroup.GeneralSettings) {
+    if (group == EvergrowSettingsGroup.GeneralSettings) {
         GeneralSettingsContent()
         return
     }
 
-    if (group == ZafiroSettingsGroup.Storage) {
+    if (group == EvergrowSettingsGroup.Storage) {
         StorageSettingsContent()
         return
     }
 
-    if (group == ZafiroSettingsGroup.About) {
+    if (group == EvergrowSettingsGroup.About) {
         AboutSettingsContent()
         return
     }
 
-    if (group == ZafiroSettingsGroup.Memory) {
+    if (group == EvergrowSettingsGroup.Memory) {
         MemorySettingsContent()
         return
     }
 
-    if (group == ZafiroSettingsGroup.RuntimeControl) {
+    if (group == EvergrowSettingsGroup.RuntimeControl) {
         RuntimeControlSettingsContent()
         return
     }
 
-    if (group == ZafiroSettingsGroup.ExecutionRules) {
+    if (group == EvergrowSettingsGroup.ExecutionRules) {
         ExecutionRulesSettingsContent(
             onOpenRuleDetail = { name, index, isCreating ->
                 onPush(ExecutionRuleDetailPage(name, index, isCreating))

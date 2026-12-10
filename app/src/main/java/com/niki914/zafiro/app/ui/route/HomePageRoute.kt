@@ -4,13 +4,13 @@ import androidx.compose.runtime.Composable
 import com.niki914.zafiro.app.ui.content.HomePageContent
 import com.niki914.zafiro.app.ui.nav.ConversationHistoryPage
 import com.niki914.zafiro.app.ui.nav.SettingsHomePage
-import com.niki914.zafiro.app.ui.nav.ZafiroPage
+import com.niki914.zafiro.app.ui.nav.EvergrowPage
 
 @Composable
 internal fun HomePageRoute(
     isCurrentPage: Boolean = true,
-    onPush: (ZafiroPage) -> Unit,
-    onPushFromLeft: (ZafiroPage) -> Unit,
+    onPush: (EvergrowPage) -> Unit,
+    onPushFromLeft: (EvergrowPage) -> Unit,
     selectedConversationId: String?,
     onConversationSelectionConsumed: (String) -> Unit,
     onActiveConversationChanged: (String?) -> Unit,

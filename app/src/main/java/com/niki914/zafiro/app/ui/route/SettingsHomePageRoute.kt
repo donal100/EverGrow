@@ -6,12 +6,12 @@ import com.niki914.zafiro.app.ui.content.SettingsHomePageContent
 import com.niki914.zafiro.app.ui.nav.PageTitleSpec
 import com.niki914.zafiro.app.ui.nav.ResTitle
 import com.niki914.zafiro.app.ui.nav.SettingsDetailPage
-import com.niki914.zafiro.app.ui.nav.ZafiroPage
-import com.niki914.zafiro.app.ui.nav.ZafiroSettingsGroup
+import com.niki914.zafiro.app.ui.nav.EvergrowPage
+import com.niki914.zafiro.app.ui.nav.EvergrowSettingsGroup
 
 @Composable
 internal fun SettingsHomePageRoute(
-    onPush: (ZafiroPage) -> Unit,
+    onPush: (EvergrowPage) -> Unit,
 ) {
     SettingsHomePageContent(
         onOpenGroup = { group ->
@@ -25,9 +25,9 @@ internal fun SettingsHomePageRoute(
     )
 }
 
-private fun settingsDetailTitleSpec(group: ZafiroSettingsGroup): PageTitleSpec? {
+private fun settingsDetailTitleSpec(group: EvergrowSettingsGroup): PageTitleSpec? {
     return when (group) {
-        ZafiroSettingsGroup.Mcp -> ResTitle(R.string.ui_settings_mcp_config)
+        EvergrowSettingsGroup.Mcp -> ResTitle(R.string.ui_settings_mcp_config)
         else -> null
     }
 }

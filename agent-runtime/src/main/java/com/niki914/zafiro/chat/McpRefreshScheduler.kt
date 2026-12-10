@@ -27,7 +27,7 @@ import kotlin.concurrent.Volatile
  */
 internal class McpRefreshScheduler(private val scope: CoroutineScope) {
 
-    private val logTag = "niki914_zafiro_McpRefreshScheduler"
+    private val logTag = "evergrow_McpRefreshScheduler"
 
     @Volatile
     private var desiredSignature: String? = null

@@ -52,7 +52,7 @@ object ResidentNotificationBuilder {
      * - 生成/运行中 (Thinking / Generating / ToolRunning / Stopping)：绿 (#22C55E)；
      * - 等待审批 (WaitingApproval)：橙 (#D97706)；
      * - 失败 (Idle.Failed)：红 (#EF4444)；
-     * - 完成/待命 (Idle.Completed / Idle.null / Idle.Interrupted)：Zafiro 蓝 (#2563EB)。
+     * - 完成/待命 (Idle.Completed / Idle.null / Idle.Interrupted)：Evergrow 蓝 (#2563EB)。
      */
     fun resolveColor(status: AgentState): Int = when (status) {
         is AgentState.Thinking,

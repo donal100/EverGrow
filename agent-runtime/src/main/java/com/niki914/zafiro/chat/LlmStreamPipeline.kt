@@ -31,7 +31,7 @@ internal fun Throwable.eventTypeName(): String = this::class.simpleName ?: "Thro
  */
 internal class LlmStreamPipeline {
     private companion object {
-        const val LOG_TAG = "niki914_zafiro_LlmStreamPipeline"
+        const val LOG_TAG = "evergrow_LlmStreamPipeline"
 
         /** 每回合的 miss 在此以内算 breakpoint 粒度噪声，与 pi 同值。 */
         const val CACHE_NOISE_FLOOR_TOKENS = 1024L

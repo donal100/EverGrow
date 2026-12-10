@@ -24,7 +24,7 @@ A fully foreign package (e.g. `com.donal100.evergrow`) installs fine but **crash
 
 `app_name` is defined in `values/`, `values-en/`, `values-es/`, `values-ja/`, `values-ru/`,
 `values-b+zh+Hant/`. Editing only `values/` shows no change on an English device — `values-en`
-wins. English is done; the others still say Zafiro.
+wins. English is done; the others still say Evergrow.
 
 ## Input injection is blocked
 

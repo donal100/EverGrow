@@ -34,13 +34,13 @@ class McpToolAdapter(
     private val tenantId: String = "mcp-host",
 ) {
     private companion object {
-        private const val LOG_TAG = "niki914_zafiro_McpToolAdapter"
+        private const val LOG_TAG = "evergrow_McpToolAdapter"
     }
 
     fun buildServer(config: RuntimeMcpServiceConfig): Server {
         val server = Server(
             serverInfo = Implementation(
-                name = "zafiro-mcp-server",
+                name = "evergrow-mcp-server",
                 version = "1.0.0",
             ),
             options = ServerOptions(

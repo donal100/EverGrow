@@ -24,7 +24,7 @@ import java.util.concurrent.TimeUnit
 class CantoneseSpeaker(private val appContext: Context) {
 
     private companion object {
-        private const val TAG = "niki914_zafiro_CantoneseTts"
+        private const val TAG = "evergrow_CantoneseTts"
         private const val ENDPOINT =
             "https://maas.qwencloudapi.com/api/v1/services/aigc/multimodal-generation/generation"
         private const val MODEL = "qwen3-tts-flash"

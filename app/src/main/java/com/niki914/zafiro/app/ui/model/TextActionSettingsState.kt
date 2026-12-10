@@ -406,7 +406,7 @@ class TextActionSettingsViewModel :
     }
 
     private companion object {
-        private const val LOG_TAG = "niki914_zafiro_TextActionSettingsViewModel"
+        private const val LOG_TAG = "evergrow_TextActionSettingsViewModel"
         val settingsChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     }
 }

@@ -59,7 +59,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-private const val LETTERS = "ZAFIRO"
+private const val LETTERS = "EVERGROW"
 private val LetterFontSize = 96.sp
 private val LetterSpacing = 28.dp
 

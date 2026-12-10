@@ -56,7 +56,7 @@ class TextActionPromptComposerTest {
 
         assertEquals(
             """
-            > [NOTE]: Zafiro's screen capture failed; no screenshot is attached.
+            > [NOTE]: Evergrow's screen capture failed; no screenshot is attached.
             > [NOTE]: The text below was copied from another app.
             >
             > Hello world
@@ -77,7 +77,7 @@ class TextActionPromptComposerTest {
 
         assertEquals(
             """
-            > [NOTE]: Zafiro's screen capture failed; no screenshot is attached.
+            > [NOTE]: Evergrow's screen capture failed; no screenshot is attached.
 
             Explain the screen.
             """.trimIndent(),
@@ -94,13 +94,13 @@ class TextActionPromptComposerTest {
             selectedText = "Hello world",
             captureFailed = true,
             captureFailure =
-                "The Zafiro accessibility service is not available. " +
-                        "Tell the user to enable 'Zafiro' in Settings > Accessibility, then retry.",
+                "The Evergrow accessibility service is not available. " +
+                        "Tell the user to enable 'Evergrow' in Settings > Accessibility, then retry.",
         )
 
         assertEquals(
             """
-            > [NOTE]: Zafiro's screen capture failed; no screenshot is attached. The Zafiro accessibility service is not available. Tell the user to enable 'Zafiro' in Settings > Accessibility, then retry.
+            > [NOTE]: Evergrow's screen capture failed; no screenshot is attached. The Evergrow accessibility service is not available. Tell the user to enable 'Evergrow' in Settings > Accessibility, then retry.
             > [NOTE]: The text below was copied from another app.
             >
             > Hello world

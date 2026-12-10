@@ -942,7 +942,7 @@ class HomeChatViewModel internal constructor(
     }
 
     companion object {
-        private const val LOG_TAG = "niki914_zafiro_HomeChatState"
+        private const val LOG_TAG = "evergrow_HomeChatState"
         private const val DRAFT_SAVE_DEBOUNCE_MS = 350L
 
         /** 语音模式下随消息一起发出的说明：同一句话写出来和念出来的最佳长度不同。 */

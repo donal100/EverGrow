@@ -141,7 +141,7 @@ class AgentRuntimeService : Service() {
     )
 
     companion object {
-        private const val LOG_TAG = "niki914_zafiro_AgentRuntimeService"
+        private const val LOG_TAG = "evergrow_AgentRuntimeService"
         const val ACTION_START_RESIDENT = "com.niki914.zafiro.action.START_RESIDENT"
         const val ACTION_STOP_RESIDENT = "com.niki914.zafiro.action.STOP_RESIDENT"
         private const val MAX_QUERY_LENGTH = 8192
@@ -617,7 +617,7 @@ class AgentRuntimeService : Service() {
     }
 }
 
-private const val PREEMPT_TAG = "niki914_zafiro_AgentRuntimeService"
+private const val PREEMPT_TAG = "evergrow_AgentRuntimeService"
 private const val PREEMPT_MAX_ATTEMPTS = 3
 private const val PREEMPT_STOP_TIMEOUT_MS = 10_000L
 

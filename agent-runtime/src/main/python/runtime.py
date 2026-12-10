@@ -75,7 +75,7 @@ sys.stderr = _ThreadRouter(_real_stderr)
 
 
 def _new_output_file() -> str:
-    out_dir = os.path.join(os.environ.get("ZAFIRO_CACHE_DIR", "/tmp"), "py_output")
+    out_dir = os.path.join(os.environ.get("EVERGROW_CACHE_DIR", "/tmp"), "py_output")
     os.makedirs(out_dir, exist_ok=True)
     return os.path.join(out_dir, uuid.uuid4().hex + ".log")
 

@@ -39,7 +39,7 @@
 
 ## What is EverGrow?
 
-EverGrow is Zafiro with a voice. It still runs a full Android agent — screen understanding, device control,
+EverGrow is Evergrow with a voice. It still runs a full Android agent — screen understanding, device control,
 Skills, MCP, memory, native Shell and Python 3 — but you can now hold a spoken conversation with it: tap the
 microphone to talk, and its answers come back in a natural cloud voice instead of text alone.
 
@@ -53,18 +53,18 @@ focus + SCO), which is what makes a Bluetooth headset's microphone usable at all
 device appears; otherwise it stays on the phone microphone, because guessing wrong leaves the recorder pointed at a
 channel that does not exist and the recogniser hears silence. There is a kill switch in `voice_tuning.txt`.
 
-### Underlying agent: Zafiro
+### Underlying agent: Evergrow
 
 
-Zafiro is an open-source intelligent Agent running on Android devices, with [BYOK](https://www.ibm.com/think/topics/byok) support. It understands your screen, controls your device, and carries out operations across apps — with full support for Skills, MCP, and memory. It can also run Shell and Python 3 natively and wrap tools on its own to perform tasks such as web search and file downloads, or connect to a remote dev machine via SSH.
+Evergrow is an open-source intelligent Agent running on Android devices, with [BYOK](https://www.ibm.com/think/topics/byok) support. It understands your screen, controls your device, and carries out operations across apps — with full support for Skills, MCP, and memory. It can also run Shell and Python 3 natively and wrap tools on its own to perform tasks such as web search and file downloads, or connect to a remote dev machine via SSH.
 
 <table align="center">
 <tr>
 <tr>
-<td align="center"><img src="https://github.com/niki914/zafiro/blob/main/res/zafiro__phone_use.gif?raw=true" alt="Zafiro picks and plays music in Spotify via Phone-Use" width="135" height="300"/></td>
-<td align="center"><img src="https://github.com/niki914/zafiro/blob/main/res/zafiro__net_research.gif?raw=true" alt="Zafiro completes web research with headless web search and article reading via Python scripts" width="135" height="300"/></td>
-<td align="center"><img src="https://github.com/niki914/zafiro/blob/main/res/zafiro__native.gif?raw=true" alt="Zafiro downloads an APK from the web via Python and installs it with Root" width="135" height="300"/></td>
-<td align="center"><img src="https://github.com/niki914/zafiro/blob/main/res/zafiro__settings_screen.png?raw=true" alt="Zafiro settings screen" width="142" height="300"/></td>
+<td align="center"><img src="https://github.com/niki914/zafiro/blob/main/res/zafiro__phone_use.gif?raw=true" alt="Evergrow picks and plays music in Spotify via Phone-Use" width="135" height="300"/></td>
+<td align="center"><img src="https://github.com/niki914/zafiro/blob/main/res/zafiro__net_research.gif?raw=true" alt="Evergrow completes web research with headless web search and article reading via Python scripts" width="135" height="300"/></td>
+<td align="center"><img src="https://github.com/niki914/zafiro/blob/main/res/zafiro__native.gif?raw=true" alt="Evergrow downloads an APK from the web via Python and installs it with Root" width="135" height="300"/></td>
+<td align="center"><img src="https://github.com/niki914/zafiro/blob/main/res/zafiro__settings_screen.png?raw=true" alt="Evergrow settings screen" width="142" height="300"/></td>
 </tr>
 <tr>
 <td align="center">Device Control</td>
@@ -76,7 +76,7 @@ Zafiro is an open-source intelligent Agent running on Android devices, with [BYO
 </table>
 
 > [!IMPORTANT]
-> Zafiro runs via [Shizuku](https://github.com/RikkaApps/Shizuku) — no Root required; Root users get the full experience.
+> Evergrow runs via [Shizuku](https://github.com/RikkaApps/Shizuku) — no Root required; Root users get the full experience.
 >
 > You can download a release from [Releases](https://github.com/niki914/zafiro/releases/latest), or choose to [build from source](#from-source).
 

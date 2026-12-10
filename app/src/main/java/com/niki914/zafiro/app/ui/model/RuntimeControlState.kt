@@ -120,6 +120,6 @@ class RuntimeControlViewModel :
     }
 
     private companion object {
-        private const val TAG = "niki914_zafiro_RuntimeControlViewModel"
+        private const val TAG = "evergrow_RuntimeControlViewModel"
     }
 }

@@ -28,7 +28,7 @@ class McpServiceImpl(
 ) : McpService {
 
     private companion object {
-        private const val LOG_TAG = "niki914_zafiro_McpService"
+        private const val LOG_TAG = "evergrow_McpService"
     }
 
     private val lifecycleMutex = Mutex()

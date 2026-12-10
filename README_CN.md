@@ -17,17 +17,17 @@
   <a href="https://app.codacy.com/gh/niki914/zafiro/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade"><img src="https://app.codacy.com/project/badge/Grade/b4cadbe5d2d74e3885106562cbd9715b" alt="Codacy"/></a>
 </p>
 
-## 什么是 Zafiro?
+## 什么是 Evergrow?
 
-Zafiro 是一个运行在 Android 设备上的智能 Agent，完全开源，支持 [BYOK](https://www.ibm.com/think/topics/byok)。它能看懂你的屏幕，操控你的设备，完成各种 App 操作——并完整支持 Skills、MCP 与记忆。也能原生运行 Shell 和 Python 3 并自行封装工具，完成网络搜索、文件下载等任务，或通过 SSH 对接远程开发机。
+Evergrow 是一个运行在 Android 设备上的智能 Agent，完全开源，支持 [BYOK](https://www.ibm.com/think/topics/byok)。它能看懂你的屏幕，操控你的设备，完成各种 App 操作——并完整支持 Skills、MCP 与记忆。也能原生运行 Shell 和 Python 3 并自行封装工具，完成网络搜索、文件下载等任务，或通过 SSH 对接远程开发机。
 
 <table align="center">
 <tr>
 <tr>
-<td align="center"><img src="https://github.com/niki914/zafiro/blob/main/res/zafiro__phone_use.gif?raw=true" alt="Zafiro 通过 Phone-Use 操控 Spotify 挑选并播放音乐" width="135" height="300"/></td>
-<td align="center"><img src="https://github.com/niki914/zafiro/blob/main/res/zafiro__net_research.gif?raw=true" alt="Zafiro 通过 Python 脚本完成无头的网页搜索和文章读取，最终完成网络研究" width="135" height="300"/></td>
-<td align="center"><img src="https://github.com/niki914/zafiro/blob/main/res/zafiro__native.gif?raw=true" alt="Zafiro 通过 Py 从网络下载 APK 并通过 Root 完成应用安装" width="135" height="300"/></td>
-<td align="center"><img src="https://github.com/niki914/zafiro/blob/main/res/zafiro__settings_screen.png?raw=true" alt="Zafiro 的设置界面" width="142" height="300"/></td>
+<td align="center"><img src="https://github.com/niki914/zafiro/blob/main/res/zafiro__phone_use.gif?raw=true" alt="Evergrow 通过 Phone-Use 操控 Spotify 挑选并播放音乐" width="135" height="300"/></td>
+<td align="center"><img src="https://github.com/niki914/zafiro/blob/main/res/zafiro__net_research.gif?raw=true" alt="Evergrow 通过 Python 脚本完成无头的网页搜索和文章读取，最终完成网络研究" width="135" height="300"/></td>
+<td align="center"><img src="https://github.com/niki914/zafiro/blob/main/res/zafiro__native.gif?raw=true" alt="Evergrow 通过 Py 从网络下载 APK 并通过 Root 完成应用安装" width="135" height="300"/></td>
+<td align="center"><img src="https://github.com/niki914/zafiro/blob/main/res/zafiro__settings_screen.png?raw=true" alt="Evergrow 的设置界面" width="142" height="300"/></td>
 </tr>
 <tr>
 <td align="center">手机操控</td>
@@ -39,7 +39,7 @@ Zafiro 是一个运行在 Android 设备上的智能 Agent，完全开源，支�
 </table>
 
 > [!IMPORTANT]
-> Zafiro 可通过 [Shizuku](https://github.com/RikkaApps/Shizuku) 运行——无需 Root，Root 后可获得更完整的体验。
+> Evergrow 可通过 [Shizuku](https://github.com/RikkaApps/Shizuku) 运行——无需 Root，Root 后可获得更完整的体验。
 >
 > 请前往 [Releases](https://github.com/niki914/zafiro/releases/latest) 下载发布版本，或选择[从源码构建](#从源码构建)。
 
@@ -170,7 +170,7 @@ keytool -genkeypair -v -keystore my-release.jks \
 - [GitHub Issues](https://github.com/niki914/zafiro/issues) — 提交 Bug 或功能请求
 - [爱发电](https://afdian.com/a/niki914) — 支持开发者
 
-如果遇到问题，请尽量提供：手机型号与 Android 版本、系统语音助手及版本、Zafiro 版本、复现步骤、截图或录屏。
+如果遇到问题，请尽量提供：手机型号与 Android 版本、系统语音助手及版本、Evergrow 版本、复现步骤、截图或录屏。
 
 ## 许可证
 

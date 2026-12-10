@@ -33,7 +33,7 @@ git config core.hooksPath .githooks
 | `log-api` | **阻断** | 不用 `android.util.Log`、`println` / `print` / `System.out`，一律走 `com.niki914.logging.Logger` |
 | `legacy-comment` | 警告 | 注释只描述代码**现在**是什么样，不描述“曾经/不再”是什么样 |
 | `inline-fqn` | 警告 | 代码里用到的类要 `import`，不内联写全限定名 |
-| `log-tag` | 警告 | 日志 TAG 必须以 `niki914_zafiro_<ClassName>` 开头 |
+| `log-tag` | 警告 | 日志 TAG 必须以 `evergrow_<ClassName>` 开头 |
 
 `legacy-comment` 的例子，左边不合格，右边合格：
 
@@ -48,10 +48,10 @@ git config core.hooksPath .githooks
 
 一律用 `com.niki914.logging.Logger`，不用 `android.util.Log`，也不用 `println` / `print` / `System.out`。
 
-TAG 统一是 `niki914_zafiro_<ClassName>`（现存 59 个 tag 常量全部符合）；写成常量供整文件复用：
+TAG 统一是 `evergrow_<ClassName>`（现存 59 个 tag 常量全部符合）；写成常量供整文件复用：
 
 ```kotlin
-private const val LOG_TAG = "niki914_zafiro_Foo"
+private const val LOG_TAG = "evergrow_Foo"
 ```
 
 `log-tag` 判定的是**名字长得像日志 TAG 的常量**（`TAG` / `LOG_TAG` / `logTag` / `loggingTag`）和**直接传给 `Logger.*` 的字面量 TAG**。像 `TAG_PREFIX`、`language_tag_en` 这种同名不同义的不在检查范围。

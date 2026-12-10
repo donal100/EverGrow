@@ -12,11 +12,11 @@ import com.niki914.zafiro.app.ui.model.OnboardingPreferencesEffect
 import com.niki914.zafiro.app.ui.model.OnboardingPreferencesIntent
 import com.niki914.zafiro.app.ui.model.OnboardingPreferencesViewModel
 import com.niki914.zafiro.app.ui.nav.HomePage
-import com.niki914.zafiro.app.ui.nav.ZafiroPage
+import com.niki914.zafiro.app.ui.nav.EvergrowPage
 
 @Composable
 internal fun OnboardingPreferencesRoute(
-    onResetTo: (ZafiroPage) -> Unit,
+    onResetTo: (EvergrowPage) -> Unit,
 ) {
     val viewModel = pageViewModel<OnboardingPreferencesViewModel>()
     val uiState by viewModel.uiStateFlow.collectAsState()

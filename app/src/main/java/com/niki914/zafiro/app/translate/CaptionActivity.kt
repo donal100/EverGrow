@@ -25,7 +25,7 @@ import com.niki914.logging.Logger
 class CaptionActivity : Activity() {
 
     private companion object {
-        const val TAG = "niki914_zafiro_Glasses"
+        const val TAG = "evergrow_Glasses"
     }
 
     private lateinit var text: TextView

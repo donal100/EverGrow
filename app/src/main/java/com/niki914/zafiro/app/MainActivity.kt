@@ -12,7 +12,7 @@ import androidx.core.os.LocaleListCompat
 import com.niki914.logging.Logger
 import com.niki914.uikit.infra.GlobalTouchDispatcher
 import com.niki914.zafiro.app.crash.CrashRecorder
-import com.niki914.zafiro.app.ui.ZafiroApp
+import com.niki914.zafiro.app.ui.EvergrowApp
 import com.niki914.zafiro.app.ui.model.AppLaunchDecision
 import com.niki914.zafiro.app.ui.model.ThemeController
 import com.niki914.zafiro.business.application.ApplicationService
@@ -60,7 +60,7 @@ class MainActivity : AppCompatActivity() {
                     android.net.Uri.parse("package:" + packageName)
                 )
             )
-            Logger.i("niki914_zafiro_BatteryOpt", "asked for battery optimisation exemption")
+            Logger.i("evergrow_BatteryOpt", "asked for battery optimisation exemption")
         }
     }
 
@@ -77,7 +77,7 @@ class MainActivity : AppCompatActivity() {
             if (prefs.getBoolean("bt_connect_prompted", false)) return
             prefs.edit().putBoolean("bt_connect_prompted", true).apply()
             requestPermissions(arrayOf(perm), 4101)
-            Logger.i("niki914_zafiro_BtAudio", "asked for BLUETOOTH_CONNECT")
+            Logger.i("evergrow_BtAudio", "asked for BLUETOOTH_CONNECT")
         }
     }
 
@@ -103,7 +103,7 @@ class MainActivity : AppCompatActivity() {
             ThemeController.load()
             // 回填型设置 flow 的冷启动回填（首帧真值，防“进设置页才生效”类 bug）
             runCatching { XRepo.hydrateSettings() }
-                .onFailure { Logger.w("niki914_zafiro_Main", "hydrate failed ${it.message}") }
+                .onFailure { Logger.w("evergrow_Main", "hydrate failed ${it.message}") }
             decision
         }
         applyLanguageTag(launchDecision.languageTag)
@@ -114,7 +114,7 @@ class MainActivity : AppCompatActivity() {
         handleIncomingIntent(intent)
 
         setContent {
-            ZafiroApp(
+            EvergrowApp(
                 startupAssistantUi = startupAssistantUi,
                 launchDecision = launchDecision,
             )

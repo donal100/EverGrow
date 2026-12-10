@@ -62,7 +62,7 @@ class AgentImpl(
     private fun store(): ConversationStore_Tmp = requireService()
 
     private companion object {
-        const val LOG_TAG = "niki914_zafiro_AgentImpl"
+        const val LOG_TAG = "evergrow_AgentImpl"
         const val STATUS_TEXT_THROTTLE_MS = 250L
         const val USER_IMAGE_MIME = "image/jpeg"
     }

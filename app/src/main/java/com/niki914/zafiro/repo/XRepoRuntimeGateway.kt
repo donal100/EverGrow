@@ -18,7 +18,7 @@ class XRepoRuntimeGateway(
     private val repo: XRepo = XRepo,
 ) : RuntimeSettingsGateway {
     private companion object {
-        const val LOG_TAG = "niki914_zafiro_XRepoRuntimeGateway"
+        const val LOG_TAG = "evergrow_XRepoRuntimeGateway"
         const val SOURCE_USER = "user"
         const val SOURCE_PROVIDER = "provider"
         const val SOURCE_OPENROUTER = "openrouter"

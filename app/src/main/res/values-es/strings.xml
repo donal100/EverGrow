@@ -9,7 +9,7 @@
     <string name="ui_onboard_provider_pick_title">Seleccionar proveedor</string>
     <string name="ui_onboard_provider_pick_description">Comience a conectar sus modelos desde aquí.\nSeleccione un proveedor para continuar.</string>
     <string name="ui_onboard_configure_title">Configurar modelo</string>
-    <string name="ui_onboard_configure_description">Complete la configuración del modelo para empezar a usar Zafiro.</string>
+    <string name="ui_onboard_configure_description">Complete la configuración del modelo para empezar a usar Evergrow.</string>
     <string name="ui_onboard_configure_next">Siguiente</string>
     <string name="ui_onboard_configure_endpoint_override_title">Endpoint personalizado</string>
     <string name="ui_onboard_configure_endpoint_override_description_off">Usar endpoint predeterminado</string>
@@ -30,11 +30,11 @@
     <string name="ui_onboard_configure_error_load_failed">Error al cargar la configuración: %1$s</string>
     <string name="ui_onboard_configure_error_save_failed">Error al guardar la configuración: %1$s</string>
     <string name="ui_onboard_done_headline">Todo listo.</string>
-    <string name="ui_onboard_done_description">Configuración completada. Puede empezar a usar Zafiro o ajustar la configuración más tarde.</string>
-    <string name="ui_onboard_done_enter_home">Ir a Zafiro</string>
+    <string name="ui_onboard_done_description">Configuración completada. Puede empezar a usar Evergrow o ajustar la configuración más tarde.</string>
+    <string name="ui_onboard_done_enter_home">Ir a Evergrow</string>
 
     <!-- Home -->
-    <string name="ui_home_title">Zafiro</string>
+    <string name="ui_home_title">Evergrow</string>
     <string name="ui_home_menu_new_conversation">Nueva conversación</string>
     <string name="ui_home_input_placeholder">Escriba un mensaje...</string>
     <string name="ui_home_conversation_compacted">Conversación compactada</string>
@@ -242,12 +242,12 @@
     <string name="execution_rules_enabled_mode_disabled">Desactivado</string>
     <string name="execution_rules_enabled_mode_confirm">Preguntarme</string>
     <string name="tool_permission_dialog_title">La IA solicita ejecutar una operación</string>
-    <string name="tool_permission_request_intro">La herramienta de Zafiro "%1$s" solicita ejecutar el siguiente comando:</string>
+    <string name="tool_permission_request_intro">La herramienta de Evergrow "%1$s" solicita ejecutar el siguiente comando:</string>
     <string name="tool_permission_matched_rule">Regla alcanzada: "%1$s": %2$s</string>
     <string name="tool_permission_allow">Permitir una vez</string>
     <string name="tool_permission_deny">Denegar</string>
     <string name="screen_control_consent_title">Solicitud de permisos de control de pantalla</string>
-    <string name="screen_control_consent_body">Zafiro necesita estos permisos para controlar la pantalla:\n1. Servicio de accesibilidad: leer la interfaz y realizar toques\n2. Superponer sobre otras apps: mostrar el indicador de puntero\n\nA continuación puede aparecer un aviso del sistema o una página de ajustes.</string>
+    <string name="screen_control_consent_body">Evergrow necesita estos permisos para controlar la pantalla:\n1. Servicio de accesibilidad: leer la interfaz y realizar toques\n2. Superponer sobre otras apps: mostrar el indicador de puntero\n\nA continuación puede aparecer un aviso del sistema o una página de ajustes.</string>
     <string name="screen_control_consent_agree">Aceptar</string>
     <string name="screen_control_consent_deny">Denegar</string>
     <string name="execution_rules_field_patterns">Reglas</string>
@@ -310,7 +310,7 @@
     <string name="custom_py_tool_save_dialog_action_close">Cerrar</string>
     <string name="custom_py_tool_save_failed">Error al guardar: %1$s</string>
 
-    <string name="mcp_page_description">Configure los métodos de conexión y autenticación para MCP. Tras guardar, Zafiro descubrirá automáticamente las herramientas disponibles en tiempo de ejecución.</string>
+    <string name="mcp_page_description">Configure los métodos de conexión y autenticación para MCP. Tras guardar, Evergrow descubrirá automáticamente las herramientas disponibles en tiempo de ejecución.</string>
     <string name="mcp_page_empty_description">Toque en la esquina superior derecha para añadir su primer servidor MCP.</string>
     <string name="mcp_loading">Cargando servidores MCP guardados...</string>
     <string name="mcp_editor_title_create">Añadir servidor MCP</string>
@@ -525,13 +525,13 @@
 
     <!-- MCP Service Settings -->
     <string name="ui_settings_mcp_service">Servicio MCP</string>
-    <string name="ui_settings_mcp_service_summary">Exponer herramientas de Zafiro a agentes externos mediante MCP</string>
+    <string name="ui_settings_mcp_service_summary">Exponer herramientas de Evergrow a agentes externos mediante MCP</string>
     <string name="mcp_service_section_service">Servicio</string>
     <string name="mcp_service_section_connection">Conexión y seguridad</string>
     <string name="mcp_service_section_tools">Herramientas expuestas</string>
     <string name="mcp_service_enable_title">Habilitar servicio MCP</string>
     <string name="mcp_service_keep_screen_on_title">Mantener activo mientras se ejecuta</string>
-    <string name="mcp_service_enable_summary">Permitir que agentes externos accedan a las herramientas de Zafiro mediante MCP</string>
+    <string name="mcp_service_enable_summary">Permitir que agentes externos accedan a las herramientas de Evergrow mediante MCP</string>
     <string name="mcp_service_status_title">Estado</string>
     <string name="mcp_service_status_running">En ejecución</string>
     <string name="mcp_service_status_stopped">Detenido</string>
@@ -556,7 +556,7 @@
     <!-- Text Actions -->
     <string name="text_actions_sheet_title">Seleccionar acción</string>
     <string name="text_actions_sheet_empty">No hay acciones configuradas. Añada una en Ajustes -> Acciones de texto.</string>
-    <string name="text_action_menu_label">Preguntar a Zafiro</string>
+    <string name="text_action_menu_label">Preguntar a Evergrow</string>
     <string name="ui_settings_actions">Acciones de texto</string>
     <string name="ui_settings_actions_summary">Configurar acciones para el texto seleccionado</string>
     <string name="text_action_page_description">Las acciones se ejecutan sobre el texto seleccionado en otras apps.</string>
@@ -567,7 +567,7 @@
     <string name="text_action_field_name">Nombre</string>
     <string name="text_action_field_name_hint">Por ejemplo: Traducir</string>
     <string name="text_action_field_prompt">Prompt</string>
-    <string name="text_action_field_prompt_hint">Qué debe hacer Zafiro con el texto seleccionado</string>
+    <string name="text_action_field_prompt_hint">Qué debe hacer Evergrow con el texto seleccionado</string>
     <string name="text_action_field_enabled">Habilitado</string>
     <string name="text_action_field_screenshot">Adjuntar captura de pantalla</string>
     <string name="text_action_field_screenshot_description">Capturar la pantalla y adjuntarla a la conversación</string>

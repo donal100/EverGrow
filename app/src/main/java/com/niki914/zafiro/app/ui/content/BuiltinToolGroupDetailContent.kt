@@ -23,7 +23,7 @@ import com.niki914.zafiro.app.ui.model.BuiltinToolGroupDetailViewModel
 import com.niki914.zafiro.app.ui.model.ToolPresentation
 import com.niki914.zafiro.app.ui.nav.BuiltinToolGroupDetailPage
 import com.niki914.zafiro.app.ui.nav.CustomPyToolsPage
-import com.niki914.zafiro.app.ui.nav.ZafiroPage
+import com.niki914.zafiro.app.ui.nav.EvergrowPage
 
 private const val CUSTOM_PY_TOOLS_ENTRY_ROW_ID = "custom-py-tools-entry"
 
@@ -31,7 +31,7 @@ private const val CUSTOM_PY_TOOLS_ENTRY_ROW_ID = "custom-py-tools-entry"
 fun BuiltinToolGroupDetailContent(
     page: BuiltinToolGroupDetailPage,
     onBack: () -> Unit,
-    onPush: (ZafiroPage) -> Unit,
+    onPush: (EvergrowPage) -> Unit,
 ) {
     val viewModel = pageViewModel<BuiltinToolGroupDetailViewModel>()
     val uiState by viewModel.uiStateFlow.collectAsState()

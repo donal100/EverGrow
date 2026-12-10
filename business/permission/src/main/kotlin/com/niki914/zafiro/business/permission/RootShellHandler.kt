@@ -94,6 +94,6 @@ internal class RootShellHandler(
         get() = this == Permission.ROOT || isAppLevelGrantable(accessibilityService != null)
 
     private companion object {
-        const val TAG = "niki914_zafiro_RootShellHandler"
+        const val TAG = "evergrow_RootShellHandler"
     }
 }

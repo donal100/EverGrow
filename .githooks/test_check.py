@@ -148,7 +148,7 @@ class LogTagTest(unittest.TestCase):
         self.assertEqual(rules_hit('private const val LOG_TAG = "old_tag"\n'), ["log-tag"])
 
     def test_convention_prefix_is_allowed(self):
-        self.assertEqual(rules_hit('private const val LOG_TAG = "niki914_zafiro_Foo"\n'), [])
+        self.assertEqual(rules_hit('private const val LOG_TAG = "evergrow_Foo"\n'), [])
 
     def test_camel_case_name_is_recognized(self):
         self.assertEqual(rules_hit('private val logTag = "nope"\n'), ["log-tag"])

@@ -57,7 +57,7 @@ internal class OkiaSessionAssembler(
     private val ensureImageSaver: suspend () -> ImageSaver?,
 ) {
     internal companion object {
-        const val LOG_TAG = "niki914_zafiro_OkiaSessionAssembler"
+        const val LOG_TAG = "evergrow_OkiaSessionAssembler"
 
         /** 摘要失败日志里保留的响应体字符数：够看清 4xx 原因，又不至于刷屏。 */
         private const val SUMMARY_ERROR_BODY_CHARS = 600

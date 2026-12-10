@@ -30,7 +30,7 @@ dependencyResolutionManagement {
         maven { url = uri("https://chaquo.com/maven") }
     }
 }
-rootProject.name = "Zafiro"
+rootProject.name = "Evergrow"
 include(":app")
 include(":xposed-api")
 include(":ui-kit")

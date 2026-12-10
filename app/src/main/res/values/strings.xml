@@ -30,11 +30,11 @@
     <string name="ui_onboard_configure_error_load_failed">读取配置失败：%1$s</string>
     <string name="ui_onboard_configure_error_save_failed">保存配置失败：%1$s</string>
     <string name="ui_onboard_done_headline">大功告成。</string>
-    <string name="ui_onboard_done_description">配置已完成，你可以开始使用 Zafiro，或稍后在设置中继续调整。</string>
-    <string name="ui_onboard_done_enter_home">进入 Zafiro</string>
+    <string name="ui_onboard_done_description">配置已完成，你可以开始使用 Evergrow，或稍后在设置中继续调整。</string>
+    <string name="ui_onboard_done_enter_home">进入 Evergrow</string>
 
     <!-- Home -->
-    <string name="ui_home_title">Zafiro</string>
+    <string name="ui_home_title">Evergrow</string>
     <string name="ui_home_menu_new_conversation">新对话</string>
     <string name="ui_home_input_placeholder">输入消息</string>
     <string name="ui_home_conversation_compacted">对话已压缩</string>
@@ -127,7 +127,7 @@
 
     <!-- Settings Home Items -->
     <string name="ui_settings_model_config">模型配置</string>
-    <string name="ui_settings_model_config_summary">调整 Zafiro 的模型接入</string>
+    <string name="ui_settings_model_config_summary">调整 Evergrow 的模型接入</string>
     <string name="ui_settings_memory">记忆</string>
     <string name="ui_settings_memory_summary">管理持久化的记忆与偏好</string>
     <string name="ui_settings_tools">工具</string>
@@ -241,12 +241,12 @@
     <string name="execution_rules_enabled_mode_disabled">不生效</string>
     <string name="execution_rules_enabled_mode_confirm">询问我</string>
     <string name="tool_permission_dialog_title">AI 请求执行操作</string>
-    <string name="tool_permission_request_intro">Zafiro 的工具「%1$s」请求执行以下命令：</string>
+    <string name="tool_permission_request_intro">Evergrow 的工具「%1$s」请求执行以下命令：</string>
     <string name="tool_permission_matched_rule">命中规则「%1$s」：%2$s</string>
     <string name="tool_permission_allow">允许本次</string>
     <string name="tool_permission_deny">拒绝</string>
     <string name="screen_control_consent_title">屏幕控制权限申请</string>
-    <string name="screen_control_consent_body">Zafiro 需要以下权限才能控制屏幕：\n1. 无障碍服务：读取界面、执行点按\n2. 显示在其他应用上层：显示指针指示器\n\n接下来可能会弹出系统授权框或跳转到设置页。</string>
+    <string name="screen_control_consent_body">Evergrow 需要以下权限才能控制屏幕：\n1. 无障碍服务：读取界面、执行点按\n2. 显示在其他应用上层：显示指针指示器\n\n接下来可能会弹出系统授权框或跳转到设置页。</string>
     <string name="screen_control_consent_agree">同意</string>
     <string name="screen_control_consent_deny">拒绝</string>
     <string name="execution_rules_field_patterns">规则</string>
@@ -309,7 +309,7 @@
     <string name="custom_py_tool_save_dialog_action_close">关闭</string>
     <string name="custom_py_tool_save_failed">保存失败：%1$s</string>
 
-    <string name="mcp_page_description">配置 MCP 的连接方式与鉴权信息。保存后，Zafiro 会在运行时自动发现可用工具。</string>
+    <string name="mcp_page_description">配置 MCP 的连接方式与鉴权信息。保存后，Evergrow 会在运行时自动发现可用工具。</string>
     <string name="mcp_page_empty_description">点击右上方，添加你的第一个 MCP 服务器。</string>
     <string name="mcp_loading">正在读取已保存的 MCP 服务器…</string>
     <string name="mcp_editor_title_create">新增 MCP 服务器</string>
@@ -524,13 +524,13 @@
 
     <!-- MCP Service Settings -->
     <string name="ui_settings_mcp_service">MCP 服务</string>
-    <string name="ui_settings_mcp_service_summary">把 Zafiro 的工具暴露给外部 Agent</string>
+    <string name="ui_settings_mcp_service_summary">把 Evergrow 的工具暴露给外部 Agent</string>
     <string name="mcp_service_section_service">服务</string>
     <string name="mcp_service_section_connection">连接与鉴权</string>
     <string name="mcp_service_section_tools">暴露的工具</string>
     <string name="mcp_service_enable_title">启用 MCP 服务</string>
     <string name="mcp_service_keep_screen_on_title">运行期间保持唤醒</string>
-    <string name="mcp_service_enable_summary">允许外部 Agent 通过 MCP 访问 Zafiro 的工具</string>
+    <string name="mcp_service_enable_summary">允许外部 Agent 通过 MCP 访问 Evergrow 的工具</string>
     <string name="mcp_service_status_title">运行状态</string>
     <string name="mcp_service_status_running">运行中</string>
     <string name="mcp_service_status_stopped">已停止</string>
@@ -555,7 +555,7 @@
     <!-- Text Actions -->
     <string name="text_actions_sheet_title">选择动作</string>
     <string name="text_actions_sheet_empty">暂未配置动作。可在「设置 → 文本动作」中添加。</string>
-    <string name="text_action_menu_label">询问 Zafiro</string>
+    <string name="text_action_menu_label">询问 Evergrow</string>
     <string name="ui_settings_actions">文本动作</string>
     <string name="ui_settings_actions_summary">配置选中文本时触发的快捷动作</string>
     <string name="text_action_page_description">在其他应用中选中文本时，可快速唤起此处配置的动作。</string>
@@ -566,7 +566,7 @@
     <string name="text_action_field_name">名称</string>
     <string name="text_action_field_name_hint">例如：翻译</string>
     <string name="text_action_field_prompt">提示词</string>
-    <string name="text_action_field_prompt_hint">Zafiro 接收选中文本后需要执行的指令</string>
+    <string name="text_action_field_prompt_hint">Evergrow 接收选中文本后需要执行的指令</string>
     <string name="text_action_field_enabled">启用</string>
     <string name="text_action_field_screenshot">附加屏幕截图</string>
     <string name="text_action_field_screenshot_description">触发时截取当前屏幕并作为图片附件传入会话</string>

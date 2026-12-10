@@ -22,7 +22,7 @@ class ApplicationServiceImpl(
 ) : ApplicationService {
 
     private companion object {
-        const val TAG = "niki914_zafiro_ApplicationService"
+        const val TAG = "evergrow_ApplicationService"
     }
 
     @Volatile

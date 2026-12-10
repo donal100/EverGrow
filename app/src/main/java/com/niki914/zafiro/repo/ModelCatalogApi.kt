@@ -15,7 +15,7 @@ import kotlinx.serialization.json.longOrNull
 import okhttp3.Request
 import java.util.concurrent.TimeUnit
 
-private const val LOG_TAG = "niki914_zafiro_ModelCatalogApi"
+private const val LOG_TAG = "evergrow_ModelCatalogApi"
 
 /** 一份 /models 响应的全部产出：下拉列表 + 各模型的云端事实。 */
 data class ModelCatalog(

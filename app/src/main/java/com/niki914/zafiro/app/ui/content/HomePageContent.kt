@@ -283,7 +283,7 @@ private const val AUTO_FOCUS_MAX_ATTEMPTS = 20
 private const val AUTO_FOCUS_RETRY_INTERVAL_MILLIS = 150L
 
 /** 附件入口的日志 TAG（只在相机失败这类异常路径上用）。 */
-private const val ATTACH_LOG_TAG = "niki914_zafiro_Attach"
+private const val ATTACH_LOG_TAG = "evergrow_Attach"
 
 /** 图片多选的张数上限。远低于系统的 getPickImagesMaxLimit()，取一个够用且不炸上下文的数。 */
 private const val PHOTO_PICK_MAX_ITEMS = 10
@@ -515,7 +515,7 @@ fun HomePageContent(
         outbox.enabled = false
         outbox.beginTurn()
         Logger.i(
-            "niki914_zafiro_SpeechOwner",
+            "evergrow_SpeechOwner",
             "listenMode=" + listenMode + " voiceMode=" + uiState.voiceMode +
                 " outboxEnabled=false (agent owns speech)"
         )
@@ -607,7 +607,7 @@ fun HomePageContent(
     LaunchedEffect(translateMode) {
         val tr = com.niki914.zafiro.app.translate.Translator
         val mode = translateMode
-        Logger.i("niki914_zafiro_TranslateUi", "translateMode effect fired: mode=" + mode)
+        Logger.i("evergrow_TranslateUi", "translateMode effect fired: mode=" + mode)
         if (mode != null) {
             callModeController.stop()
             listenMode = false
@@ -783,7 +783,7 @@ fun HomePageContent(
                         if (!granted) {
                             Toast.makeText(locationContext, "Microphone permission needed", Toast.LENGTH_SHORT).show()
                         } else {
-                            Logger.i("niki914_zafiro_TranslateUi", "menu pick: two-way")
+                            Logger.i("evergrow_TranslateUi", "menu pick: two-way")
                             translateMode = "two-way"
                             listenMode = false
                             voiceSpeaker.stop()
@@ -804,7 +804,7 @@ fun HomePageContent(
                         if (!granted) {
                             Toast.makeText(locationContext, "Microphone permission needed", Toast.LENGTH_SHORT).show()
                         } else {
-                            Logger.i("niki914_zafiro_TranslateUi", "menu pick: two-way-yue")
+                            Logger.i("evergrow_TranslateUi", "menu pick: two-way-yue")
                             translateMode = "two-way-yue"
                             listenMode = false
                             voiceSpeaker.stop()
@@ -827,7 +827,7 @@ fun HomePageContent(
                         } else {
                             // 源语言交给模型判断：同一套 instruction 覆盖粤语/普通话/其它，
                             // 所以菜单里不再分「粤语」「普通话」两项。
-                            Logger.i("niki914_zafiro_TranslateUi", "menu pick: to-english (any source)")
+                            Logger.i("evergrow_TranslateUi", "menu pick: to-english (any source)")
                             translateMode = "to-english"
                             listenMode = false
                             voiceSpeaker.stop()
@@ -1767,7 +1767,7 @@ private const val IMAGE_MAX_BYTES = 12 * 1024 * 1024L
  */
 private fun createCameraTarget(context: Context): CameraTarget? = runCatching {
     val dir = File(context.cacheDir, CAMERA_CAPTURE_DIR).apply { mkdirs() }
-    val file = File(dir, "zafiro_capture_${System.currentTimeMillis()}.jpg")
+    val file = File(dir, "evergrow_capture_${System.currentTimeMillis()}.jpg")
     CameraTarget(
         uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file),
         file = file,

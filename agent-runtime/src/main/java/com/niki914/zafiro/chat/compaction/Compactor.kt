@@ -42,7 +42,7 @@ class Compactor(
     }
 
     companion object {
-        private const val LOG_TAG = "niki914_zafiro_Compactor"
+        private const val LOG_TAG = "evergrow_Compactor"
 
         /** 默认自动压缩触发阈值（窗口占用的 70%）。 */
         const val DEFAULT_THRESHOLD_RATIO = 0.70f

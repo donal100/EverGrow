@@ -926,7 +926,7 @@ class RealtimeTranslator(
 
     private companion object {
         const val VOICE = "longanqian_v3.1"
-        const val LOG_TAG = "niki914_zafiro_RealtimeTranslate"
+        const val LOG_TAG = "evergrow_RealtimeTranslate"
         /** 分声道：1 = 左耳（英文），2 = 右耳（中文）。 */
         const val SIDE_LEFT = 1
         const val SIDE_RIGHT = 2

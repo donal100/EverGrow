@@ -549,7 +549,7 @@ class CustomPyToolSettingsViewModel :
     }
 
     private companion object {
-        private const val LOG_TAG = "niki914_zafiro_CustomPyToolSettingsViewModel"
+        private const val LOG_TAG = "evergrow_CustomPyToolSettingsViewModel"
         val settingsChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     }
 }

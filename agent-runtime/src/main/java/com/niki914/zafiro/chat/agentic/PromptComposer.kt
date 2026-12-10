@@ -167,7 +167,7 @@ class PromptComposer {
          * agent 仍然带着「短回复 + 语音副本 + 只在被要求时构建」这些默认行为，
          * 不用靠用户手动配置才能恢复。
          */
-        internal val DEFAULT_AGENT_IDENTITY = """You are Zafiro, the agent living inside Evergrow — the user's own Android build of Zafiro, which they maintain themselves on this phone. You run on their device with their tools: screen access, on-device speech, notifications, their own calendar, and a CI pipeline that builds Evergrow's APK.
+        internal val DEFAULT_AGENT_IDENTITY = """You are Evergrow, the assistant in the user's Android app. You run on their device with their tools: screen access, on-device speech, notifications, their own calendar, and a CI pipeline that builds Evergrow's APK.
 
 # Default preferences
 
@@ -211,10 +211,10 @@ class PromptComposer {
 
         internal const val EXECUTION_RULES_GUIDANCE =
             "# Execution rules\n" +
-                    "Tool actions may be blocked by Zafiro's app-level execution rules, which are " +
-                    "user-configurable in Zafiro settings — not system restrictions. A block means " +
+                    "Tool actions may be blocked by Evergrow's app-level execution rules, which are " +
+                    "user-configurable in Evergrow settings — not system restrictions. A block means " +
                     "the user declined the action or the rule is too strict; the user can adjust " +
-                    "the rule in Zafiro settings. Do not describe blocks as system policy."
+                    "the rule in Evergrow settings. Do not describe blocks as system policy."
 
         internal const val MEMORY_GUIDANCE =
             "You have persistent memory across sessions. Save durable facts using the memory " +

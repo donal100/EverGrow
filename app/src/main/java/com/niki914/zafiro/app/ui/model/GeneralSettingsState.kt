@@ -161,6 +161,6 @@ class GeneralSettingsViewModel :
     }
 
     private companion object {
-        private const val TAG = "niki914_zafiro_GeneralSettingsViewModel"
+        private const val TAG = "evergrow_GeneralSettingsViewModel"
     }
 }

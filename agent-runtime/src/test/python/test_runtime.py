@@ -16,7 +16,7 @@ except ImportError:
     import runtime
 
 _CACHE_DIR = tempfile.mkdtemp(prefix="runtime_test_cache_")
-os.environ["ZAFIRO_CACHE_DIR"] = _CACHE_DIR
+os.environ["EVERGROW_CACHE_DIR"] = _CACHE_DIR
 import importlib
 
 importlib.reload(runtime)
@@ -110,9 +110,9 @@ class ExecCodeTest(unittest.TestCase):
         """cacheDir 不可写时降级 inline（尾部 1MB）。"""
         cache = tempfile.mkdtemp(prefix="runtime_degraded_")
         os.chmod(cache, 0o500)  # 不可写 → makedirs(py_output) 失败
-        old = os.environ["ZAFIRO_CACHE_DIR"]
+        old = os.environ["EVERGROW_CACHE_DIR"]
         try:
-            os.environ["ZAFIRO_CACHE_DIR"] = cache
+            os.environ["EVERGROW_CACHE_DIR"] = cache
             importlib.reload(runtime)
             result = runtime.exec_code(
                 'print("inline hello"); import sys; print("e1", file=sys.stderr)'
@@ -122,7 +122,7 @@ class ExecCodeTest(unittest.TestCase):
             self.assertIn("inline hello", result["inline_text"])
             self.assertIn("e1", result["inline_text"])
         finally:
-            os.environ["ZAFIRO_CACHE_DIR"] = old
+            os.environ["EVERGROW_CACHE_DIR"] = old
             os.chmod(cache, 0o755)
             shutil.rmtree(cache)
             importlib.reload(runtime)

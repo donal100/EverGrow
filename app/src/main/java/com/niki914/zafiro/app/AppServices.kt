@@ -62,7 +62,7 @@ object AppServices {
         // 本地配置读取口：给 app 以外的模块按需取用
         installService<XSettings>(XSettingsImpl)
 
-        // MCP 服务：把 Zafiro 的工具暴露成标准 MCP Streamable HTTP 端点
+        // MCP 服务：把 Evergrow 的工具暴露成标准 MCP Streamable HTTP 端点
         installService<McpService>(McpServiceImpl { XRepo.mcpService.get() })
     }
 }

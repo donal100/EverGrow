@@ -18,7 +18,7 @@ import java.io.File
  */
 object AudioRouter {
 
-    private const val TAG = "niki914_zafiro_AudioRouter"
+    private const val TAG = "evergrow_AudioRouter"
 
     fun routeToEarphones(ctx: Context): String {
         val am = ctx.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return "no audio service"

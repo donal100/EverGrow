@@ -13,12 +13,12 @@ import com.niki914.uikit.infra.ProvideLiquidScreenContentForPreview
 import com.niki914.zafiro.app.ui.content.StartupPageContent
 import com.niki914.zafiro.app.ui.model.StartupAssistantUi
 import com.niki914.zafiro.app.ui.nav.OnboardingThemePage
-import com.niki914.zafiro.app.ui.nav.ZafiroPage
+import com.niki914.zafiro.app.ui.nav.EvergrowPage
 
 @Composable
 internal fun StartupPageRoute(
     startupAssistantUi: StartupAssistantUi,
-    onPush: (ZafiroPage) -> Unit,
+    onPush: (EvergrowPage) -> Unit,
 ) {
     var isEntering by rememberSaveable { mutableStateOf(false) }
 

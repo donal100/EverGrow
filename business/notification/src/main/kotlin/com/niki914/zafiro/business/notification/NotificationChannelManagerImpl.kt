@@ -19,7 +19,7 @@ class NotificationChannelManagerImpl(
 ) : NotificationChannelManager {
 
     companion object {
-        private const val TAG = "niki914_zafiro_NotificationChannelManager"
+        private const val TAG = "evergrow_NotificationChannelManager"
         private val OBSOLETE_CHANNELS = listOf(
             "zafiro_resident",
             "zafiro_alerts_v1",

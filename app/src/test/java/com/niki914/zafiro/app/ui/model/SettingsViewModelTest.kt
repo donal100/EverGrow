@@ -1,6 +1,6 @@
 package com.niki914.zafiro.app.ui.model
 
-import com.niki914.zafiro.app.ui.nav.ZafiroSettingsGroup
+import com.niki914.zafiro.app.ui.nav.EvergrowSettingsGroup
 import com.niki914.zafiro.app.util.SilentLoggerRule
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -16,38 +16,38 @@ class SettingsViewModelTest {
     fun buildSettingsUiState_excludesHiddenGroupsAndDropsEmptySections() {
         val state = buildSettingsUiState(
             hiddenGroups = setOf(
-                ZafiroSettingsGroup.Memory,
-                ZafiroSettingsGroup.Mcp,
-                ZafiroSettingsGroup.McpService,
-                ZafiroSettingsGroup.About,
+                EvergrowSettingsGroup.Memory,
+                EvergrowSettingsGroup.Mcp,
+                EvergrowSettingsGroup.McpService,
+                EvergrowSettingsGroup.About,
             )
         )
 
         assertEquals(5, state.sections.size)
         assertEquals(
-            listOf(ZafiroSettingsGroup.ModelConfig, ZafiroSettingsGroup.RuntimeControl),
+            listOf(EvergrowSettingsGroup.ModelConfig, EvergrowSettingsGroup.RuntimeControl),
             state.sections[0].groups,
         )
         assertEquals(
-            listOf(ZafiroSettingsGroup.Theme, ZafiroSettingsGroup.GeneralSettings),
+            listOf(EvergrowSettingsGroup.Theme, EvergrowSettingsGroup.GeneralSettings),
             state.sections[1].groups,
         )
         assertEquals(
             listOf(
-                ZafiroSettingsGroup.Tools,
-                ZafiroSettingsGroup.Skills,
-                ZafiroSettingsGroup.Actions,
+                EvergrowSettingsGroup.Tools,
+                EvergrowSettingsGroup.Skills,
+                EvergrowSettingsGroup.Actions,
             ),
             state.sections[2].groups,
         )
         assertEquals(
             listOf(
-                ZafiroSettingsGroup.ExecutionRules,
+                EvergrowSettingsGroup.ExecutionRules,
             ),
             state.sections[3].groups,
         )
         assertEquals(
-            listOf(ZafiroSettingsGroup.Storage),
+            listOf(EvergrowSettingsGroup.Storage),
             state.sections[4].groups,
         )
     }

@@ -111,7 +111,7 @@ private fun SettingCardItemPreviewGallery() {
         // ── 场景 4: About 页面风格 (56dp 圆形图标插槽) ──
         SettingsGroupCard(title = "4. About 页面风格 (56dp 圆形大图标插槽)") {
             SettingCardItem(
-                title = "关于 Zafiro",
+                title = "关于 Evergrow",
                 summary = "开源本地优先智能语音助手客户端",
                 leadingSlot = SettingLeadingSlot.CircularIcon(
                     imageVector = Icons.Default.Info,

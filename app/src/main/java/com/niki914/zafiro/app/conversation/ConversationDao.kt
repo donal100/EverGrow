@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface ConversationDao {
     companion object {
-        private const val LOG_TAG = "niki914_zafiro_ConversationDao"
+        private const val LOG_TAG = "evergrow_ConversationDao"
     }
 
     @Query("SELECT * FROM conversation ORDER BY updated_at DESC")

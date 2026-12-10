@@ -4,11 +4,11 @@ import androidx.annotation.StringRes
 import com.niki914.logging.Logger
 import com.niki914.uikit.base.ComposeMVIViewModel
 import com.niki914.zafiro.app.R
-import com.niki914.zafiro.app.ui.nav.ZafiroSettingsGroup
+import com.niki914.zafiro.app.ui.nav.EvergrowSettingsGroup
 
 data class SettingsSectionUiState(
     @StringRes val titleRes: Int,
-    val groups: List<ZafiroSettingsGroup>,
+    val groups: List<EvergrowSettingsGroup>,
 )
 
 data class SettingsUiState(
@@ -34,17 +34,17 @@ class SettingsViewModel : ComposeMVIViewModel<SettingsIntent, SettingsUiState, S
     override suspend fun handleIntent(intent: SettingsIntent) = Unit
 
     private companion object {
-        private const val LOG_TAG = "niki914_zafiro_SettingsViewModel"
+        private const val LOG_TAG = "evergrow_SettingsViewModel"
     }
 }
 
 private data class SettingsSectionDefinition(
     @StringRes val titleRes: Int,
-    val groups: List<ZafiroSettingsGroup>,
+    val groups: List<EvergrowSettingsGroup>,
 )
 
 internal fun buildSettingsUiState(
-    hiddenGroups: Set<ZafiroSettingsGroup>,
+    hiddenGroups: Set<EvergrowSettingsGroup>,
 ): SettingsUiState {
     return SettingsUiState(
         sections = settingsSections()
@@ -65,44 +65,44 @@ private fun settingsSections(): List<SettingsSectionDefinition> {
         SettingsSectionDefinition(
             titleRes = R.string.ui_settings_section_model,
             groups = listOf(
-                ZafiroSettingsGroup.ModelConfig,
-                ZafiroSettingsGroup.Memory,
-                ZafiroSettingsGroup.RuntimeControl,
+                EvergrowSettingsGroup.ModelConfig,
+                EvergrowSettingsGroup.Memory,
+                EvergrowSettingsGroup.RuntimeControl,
             ),
         ),
         SettingsSectionDefinition(
             titleRes = R.string.ui_settings_section_general,
             groups = listOf(
-                ZafiroSettingsGroup.Theme,
-                ZafiroSettingsGroup.GeneralSettings,
+                EvergrowSettingsGroup.Theme,
+                EvergrowSettingsGroup.GeneralSettings,
             ),
         ),
         SettingsSectionDefinition(
             titleRes = R.string.ui_settings_section_ability,
             groups = listOf(
-                ZafiroSettingsGroup.Tools,
-                ZafiroSettingsGroup.Skills,
-                ZafiroSettingsGroup.Actions,
-                ZafiroSettingsGroup.Mcp,
-                ZafiroSettingsGroup.McpService,
+                EvergrowSettingsGroup.Tools,
+                EvergrowSettingsGroup.Skills,
+                EvergrowSettingsGroup.Actions,
+                EvergrowSettingsGroup.Mcp,
+                EvergrowSettingsGroup.McpService,
             ),
         ),
         SettingsSectionDefinition(
             titleRes = R.string.ui_settings_section_rules,
             groups = listOf(
-                ZafiroSettingsGroup.ExecutionRules,
+                EvergrowSettingsGroup.ExecutionRules,
             ),
         ),
         SettingsSectionDefinition(
             titleRes = R.string.ui_settings_section_app,
             groups = listOf(
-                ZafiroSettingsGroup.Storage,
-                ZafiroSettingsGroup.About,
+                EvergrowSettingsGroup.Storage,
+                EvergrowSettingsGroup.About,
             ),
         ),
     )
 }
 
-private fun defaultHiddenSettingsGroups(): Set<ZafiroSettingsGroup> {
+private fun defaultHiddenSettingsGroups(): Set<EvergrowSettingsGroup> {
     return emptySet()
 }

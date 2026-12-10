@@ -10,7 +10,7 @@ enum class WakeDemand {
     /** 前台或后台有 Agent 会话处于运行态，且全局常亮开关已开启。 */
     AgentRunning,
 
-    /** Zafiro 作为 MCP 服务对外暴露且处于 Running，且 MCP 页常亮开关已开启。 */
+    /** Evergrow 作为 MCP 服务对外暴露且处于 Running，且 MCP 页常亮开关已开启。 */
     McpServing,
 
     /**

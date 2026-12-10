@@ -52,7 +52,7 @@ class PythonWorkerService : Service() {
                     .get("environ")!!
                     .callAttr(
                         "__setitem__",
-                        "ZAFIRO_CACHE_DIR",
+                        "EVERGROW_CACHE_DIR",
                         applicationContext.cacheDir.absolutePath
                     )
             } catch (t: Throwable) {

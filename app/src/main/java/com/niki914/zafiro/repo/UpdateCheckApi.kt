@@ -58,9 +58,9 @@ private object UpdateCheckApi {
     private val json = Json { ignoreUnknownKeys = true }
 
     private const val GITHUB_API_LATEST =
-        "https://api.github.com/repos/niki914/zafiro/releases/latest"
+        "https://api.github.com/repos/donal100/EverGrow/releases/latest"
     private const val GITHUB_API_LATEST_ANY =
-        "https://api.github.com/repos/niki914/zafiro/releases?per_page=1"
+        "https://api.github.com/repos/donal100/EverGrow/releases?per_page=1"
 
     private val semverRe = Regex("""(\d+\.\d+\.\d+)""")
 
