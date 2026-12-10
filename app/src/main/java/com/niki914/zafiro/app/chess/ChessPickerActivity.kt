@@ -46,6 +46,7 @@ class ChessPickerActivity : Activity() {
     private val ui = Handler(Looper.getMainLooper())
 
     private var busy = false
+    private var resetting = false
     private var games: List<Game> = emptyList()
     private var index = 0
     private var showingList = false
@@ -345,6 +346,7 @@ class ChessPickerActivity : Activity() {
     private fun currentGame(): Game? = games.getOrNull(index)
 
     private fun reloadGames() {
+        if (resetting) return
         setStatus("Looking for your games\u2026")
         setCoachOutput("")
         Thread {
@@ -441,6 +443,7 @@ class ChessPickerActivity : Activity() {
     }
 
     private fun switchGame(delta: Int) {
+        if (resetting) return
         if (games.isEmpty()) return
         index = (index + delta + games.size) % games.size
         showingList = false
@@ -480,6 +483,7 @@ class ChessPickerActivity : Activity() {
                 box.addView(label("ply " + g.plies + " \u00b7 last " + g.last, 12f, MUTED))
             }
             box.setOnClickListener {
+                if (resetting) return@setOnClickListener
                 if (games.getOrNull(index)?.id != g.id) sims.remove(g.id)
                 index = i
                 showingList = false
@@ -683,22 +687,47 @@ class ChessPickerActivity : Activity() {
     private fun resetSim(game: Game) {
         if (busy || explainBusy) return
         val session = sims[game.id]
-        if (session == null || session.fen.isBlank()) {
-            setStatus("No saved position to reset. Use refresh to open the game.")
+        if (game.id == ADHOC) {
+            val startFen = session?.history?.firstOrNull() ?: session?.fen ?: START_FEN
+            applyResetPosition(game, startFen, "Simulation reset locally")
             return
         }
-        // The first undo entry is the position before any simulated moves.
-        val startFen = session.history.firstOrNull() ?: session.fen
-        sims[game.id] = SimState(startFen)
+
+        // Keep the old board, undo history and coach output until Chess.com returns a position.
+        busy = true
+        resetting = true
+        setStatus("Resyncing " + game.opponent + " with Chess.com\u2026")
+        Thread {
+            val outcome = runCatching { py("chess_pick.sim_sync('" + game.id + "')") }
+            ui.post {
+                busy = false
+                resetting = false
+                if (isFinishing || isDestroyed || currentGame()?.id != game.id || sims[game.id] !== session) return@post
+                val r = outcome.getOrNull()
+                val fen = r?.optString("fen").orEmpty()
+                if (r == null || !r.optBoolean("ok") || fen.isBlank()) {
+                    val reason = r?.optString("error", "No position returned")
+                        ?: outcome.exceptionOrNull()?.message ?: "No position returned"
+                    val keep = if (session != null) "Saved board kept. " else ""
+                    setStatus("Could not resync. " + keep + reason)
+                    return@post
+                }
+                applyResetPosition(game, fen, "Synced with Chess.com")
+            }
+        }.start()
+    }
+
+    private fun applyResetPosition(game: Game, fen: String, status: String) {
+        sims[game.id] = SimState(fen)
         simMe = game.colour
-        simFen = startFen
+        simFen = fen
         lastPayload = null
         showingList = false
-        // If the game list displaced the board, force the board to be attached again.
         if (boardView?.parent !== holder) boardView = null
         setCoachOutput("")
         showBoard()
-        setStatus("Simulation reset to its starting position")
+        val turn = if (turnOf(fen) == "white") "White to move" else "Black to move"
+        setStatus(status + " \u00b7 " + turn)
         saveState()
     }
 
@@ -1150,9 +1179,12 @@ class ChessPickerActivity : Activity() {
 
     /** POST the request Python described, then hand the raw answer back to Python. */
     private fun askModel(fen: String, me: String, model: String): JSONObject? {
-        val req = py("chess_pick.llm_request('" + fen + "','" + me + "','" + model + "')")
+        val req = py("chess_pick.llm_request('" + fen + "','" + me + "','" + model + "',True)")
             ?: return null
         if (!req.optBoolean("ok")) return req
+        if (req.optBoolean("shared_astra")) {
+            return py("chess_pick.llm_play_shared('" + fen + "')")
+        }
         val raw = try {
             postJsonLong(req.optString("url"), req.optJSONObject("headers"), req.optString("body"),
                 readTimeoutMs = 300_000)
