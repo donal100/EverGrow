@@ -1,6 +1,7 @@
 package com.niki914.zafiro.app.chess
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
@@ -503,9 +504,118 @@ class ChessPickerActivity : Activity() {
         adhoc.addView(label("paste a FEN \u00b7 photo read \u00b7 puzzle", 12f, MUTED))
         adhoc.setOnClickListener { fenDialog() }
         column.addView(adhoc)
+        val archive = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(4), dp(12), dp(4), dp(12))
+        }
+        archive.addView(label("Previous games", 16f, "#9FD08A"))
+        archive.addView(label("browse Chess.com games · choose a move to practice", 12f, MUTED))
+        archive.setOnClickListener { if (!busy && !explainBusy) browseArchives() }
+        column.addView(archive)
 
         holder.addView(ScrollView(this).apply { addView(column) })
         headerTitle.text = "Games \u00b7 tap to go back"
+    }
+
+    private data class ArchiveGame(val title: String, val pgn: String, val side: String)
+
+    private val archiveRoot get() = "https://api.chess.com/pub/player/${ME.lowercase(java.util.Locale.ROOT)}/games"
+
+    private fun browseArchives(): Unit = archiveRequest("Loading game archive…", {
+        val months = JSONObject(http("$archiveRoot/archives")).getJSONArray("archives")
+        (0 until months.length()).mapNotNull { i ->
+            months.optString(i).substringAfterLast("/games/", "")
+                .takeIf { it.matches(Regex("[0-9]{4}/(0[1-9]|1[0-2])")) }
+        }.distinct().sortedDescending()
+    }) { months ->
+        chooseArchiveItem("Previous games · choose a month", months) { i -> browseArchiveMonth(months[i]) }
+    }
+
+    private fun browseArchiveMonth(month: String): Unit = archiveRequest("Loading $month…", {
+        val entries = JSONObject(http("$archiveRoot/$month")).getJSONArray("games")
+        val dates = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).apply {
+            timeZone = java.util.TimeZone.getTimeZone("UTC")
+        }
+        (0 until entries.length()).mapNotNull { i -> entries.optJSONObject(i) }
+            .sortedByDescending { it.optLong("end_time") }
+            .mapNotNull { game ->
+                val pgn = game.optString("pgn")
+                if (game.optString("rules") != "chess" || pgn.isBlank()) return@mapNotNull null
+                val white = game.optJSONObject("white")?.optString("username").orEmpty()
+                val black = game.optJSONObject("black")?.optString("username").orEmpty()
+                val side = when {
+                    white.equals(ME, ignoreCase = true) -> "white"
+                    black.equals(ME, ignoreCase = true) -> "black"
+                    else -> return@mapNotNull null
+                }
+                val opponent = if (side == "white") black else white
+                val date = dates.format(java.util.Date(game.optLong("end_time") * 1000L))
+                ArchiveGame("$opponent · $side\n$date · ${game.optString("time_class")}", pgn, side)
+            }
+    }) { gamesInMonth ->
+        chooseArchiveItem("$month · choose a game", gamesInMonth.map { it.title }, { browseArchives() }) { i ->
+            browseArchiveMoves(month, gamesInMonth[i])
+        }
+    }
+
+    private fun browseArchiveMoves(month: String, game: ArchiveGame): Unit = archiveRequest("Reading game moves…", {
+        val b64 = android.util.Base64.encodeToString(game.pgn.toByteArray(Charsets.UTF_8), android.util.Base64.NO_WRAP)
+        pyOnce("archive_positions('$b64')", ARCHIVE_PY).getJSONArray("positions")
+    }) { positions ->
+        val labels = (0 until positions.length()).map { positions.getJSONArray(it).getString(0) }
+        chooseArchiveItem("Choose the position after a move", labels, { browseArchiveMonth(month) }) { i ->
+            val fen = positions.getJSONArray(i).getString(1)
+            val dialog = AlertDialog.Builder(this)
+                .setTitle("Practice this position?")
+                .setMessage(labels[i] + " · " + turnOf(fen).replaceFirstChar { it.uppercase() } +
+                    " to move. You play " + game.side + ". This replaces your current Ad-hoc board.")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Open board") { _, _ ->
+                    if (!busy && !explainBusy) openArchivePosition(fen, game.side)
+                }
+            dialog.show()
+        }
+    }
+
+    private fun openArchivePosition(fen: String, side: String) {
+        games = listOf(Game(ADHOC, "Ad-hoc", side, 0, "—")) + games.filter { it.id != ADHOC }
+        index = 0
+        simMe = side
+        simFen = fen
+        sims[ADHOC] = SimState(fen)
+        showingList = false
+        lastPayload = null
+        setCoachOutput("")
+        showBoard()
+        headerTitle.text = "Ad-hoc · $side"
+        setStatus("Archived position · simulation only")
+        saveState()
+    }
+
+    private fun chooseArchiveItem(
+        title: String, items: List<String>, back: (() -> Unit)? = null, select: (Int) -> Unit
+    ) {
+        val dialog = AlertDialog.Builder(this).setTitle(title)
+        if (items.isEmpty()) dialog.setMessage("No standard games available here.")
+        else dialog.setItems(items.toTypedArray()) { _, i -> select(i) }
+        dialog.setNegativeButton(if (back == null) "Close" else "Back") { _, _ -> back?.invoke() }
+        dialog.show()
+    }
+
+    private fun <T> archiveRequest(title: String, request: () -> T, done: (T) -> Unit) {
+        val progress = AlertDialog.Builder(this).setMessage(title).setNegativeButton("Cancel", null).show()
+        Thread {
+            val result = runCatching { request() }
+            ui.post {
+                if (isFinishing || isDestroyed || !progress.isShowing) return@post
+                progress.dismiss()
+                result.onSuccess(done).onFailure {
+                    AlertDialog.Builder(this).setTitle("Couldn't open game archive")
+                        .setMessage("Chess.com or the game reader didn't return a usable result. Try again.")
+                        .setPositiveButton("OK", null).show()
+                }
+            }
+        }.start()
     }
 
     private fun idsToMove(): List<String> {
@@ -1292,14 +1402,14 @@ class ChessPickerActivity : Activity() {
         throw last ?: IllegalStateException("python failed")
     }
 
-    private fun pyOnce(expr: String): JSONObject {
+    private fun pyOnce(expr: String, prelude: String? = null): JSONObject {
         val work = File(filesDir, "work").absolutePath
         val pylibs = File(filesDir, "pylibs").absolutePath
         val code = buildString {
             append("import sys, json\n")
             append("for p in ('").append(work).append("', '").append(pylibs).append("'):\n")
             append("    sys.path.insert(0, p)\n")
-            append("import chess_pick\n")
+            if (prelude == null) append("import chess_pick\n") else append(prelude).append("\n")
             // no redirect_stdout: it replaces the worker stream and runtime.py then
             // dies on sys.stdout.unbind(); the RESULT marker is parsed by prefix anyway
             append("_res = ").append(expr).append("\n")
@@ -1314,6 +1424,24 @@ class ChessPickerActivity : Activity() {
     private companion object {
         /** The ad-hoc position is a row in the list like any game, so it survives a refresh. */
         const val ADHOC = "adhoc"
+        val ARCHIVE_PY = """
+import base64, io, chess.pgn
+
+def archive_positions(encoded):
+    game = chess.pgn.read_game(io.StringIO(base64.b64decode(encoded).decode("utf-8")))
+    if game is None or game.errors:
+        raise ValueError("Unreadable PGN")
+    board = game.board()
+    if not board.is_valid() or board.chess960 or type(board).__name__ != "Board":
+        raise ValueError("Unsupported starting position")
+    positions = [["Starting position", board.fen()]]
+    for move in game.mainline_moves():
+        number = str(board.fullmove_number) + (". " if board.turn else "... ")
+        label = number + board.san(move)
+        board.push(move)
+        positions.append([label, board.fen()])
+    return {"positions": positions}
+""".trimIndent()
         const val ME = "ConfirmableMotorcycle"
         const val CALL_TIMEOUT_MS = 120_000L
         const val SQUARES = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?"
