@@ -30,8 +30,8 @@ import kotlin.math.roundToInt
  * Header: ◀ ▶ switch between the daily games where it is the user's move, ⟳ refetches the
  * list, tapping the title shows the list. Middle: the board of the selected game, tap a
  * piece and a destination to try a move — a simulation, nothing is sent to chess.com.
- * Back / Next step through the simulation (Next plays for whoever is to move, the user's
- * side included), Why asks the coach about the last move whoever played it, Widget runs
+ * Back / Forward replay recorded positions; Engine plays for whoever is to move.
+ * Why asks the coach about the last move whoever played it, Widget runs
  * the full analysis and repaints the home-screen widget.
  */
 class ChessPickerActivity : Activity() {
@@ -73,11 +73,14 @@ class ChessPickerActivity : Activity() {
         val waiting: Boolean = false,
     )
 
+    private data class ForwardStep(val fen: String, val move: String)
+
     private class SimState(
         var fen: String,
         val history: MutableList<String> = ArrayList(),
         /** "you played e4", "opponent played Bf6", "engine replied Nh4" */
         val moves: MutableList<String> = ArrayList(),
+        val forward: MutableList<ForwardStep> = ArrayList(),
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -168,10 +171,18 @@ class ChessPickerActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        bar1.addView(button("\u25c0 Back") { backMove() })
-        bar1.addView(button("\u25b6 Next") { nextReply() })
-        bar1.addView(button("\ud83e\udd16 Why") { explainCurrent() })
-        bar1.addView(button("\u265e LLM") { llmReply() })
+        fun boardAction(title: String, action: () -> Unit) {
+            bar1.addView(button(title, action).apply {
+                layoutParams = LinearLayout.LayoutParams(0, dp(48), 1f)
+                gravity = Gravity.CENTER
+                setPadding(0, 0, 0, 0)
+            })
+        }
+        boardAction("Back") { backMove() }
+        boardAction("Forward") { forwardMove() }
+        boardAction("Engine") { nextReply() }
+        boardAction("Why") { explainCurrent() }
+        boardAction("LLM") { llmReply() }
         root.addView(bar1)
 
         val bar2 = LinearLayout(this).apply {
@@ -285,6 +296,12 @@ class ChessPickerActivity : Activity() {
                 val mv = org.json.JSONArray()
                 for (m in st.moves) mv.put(m)
                 put("moves", mv)
+                val forward = org.json.JSONArray()
+                for (step in st.forward) forward.put(JSONObject().apply {
+                    put("fen", step.fen)
+                    put("move", step.move)
+                })
+                put("forward", forward)
             })
             o.put("sims", simsObj)
             stateFile.parentFile?.mkdirs()
@@ -327,7 +344,14 @@ class ChessPickerActivity : Activity() {
                 val log = ArrayList<String>()
                 val mv = s.optJSONArray("moves")
                 if (mv != null) for (i in 0 until mv.length()) log.add(mv.optString(i))
-                sims[id] = SimState(s.optString("fen"), hist, log)
+                val forward = ArrayList<ForwardStep>()
+                val fwd = s.optJSONArray("forward")
+                if (fwd != null) for (i in 0 until fwd.length()) {
+                    val step = fwd.optJSONObject(i) ?: continue
+                    val fen = step.optString("fen")
+                    if (fen.isNotBlank()) forward.add(ForwardStep(fen, step.optString("move")))
+                }
+                sims[id] = SimState(s.optString("fen"), hist, log, forward)
             }
             statusView.text = "" // rebuilt by openSim: never come back to an old error
             setCoachOutput(o.optString("coach"), o.optString("coachModel"))
@@ -449,7 +473,7 @@ class ChessPickerActivity : Activity() {
         index = (index + delta + games.size) % games.size
         showingList = false
         // a different game starts from the real position, never from a cached simulation
-        sims.remove(games[index].id)
+        if (games[index].id != ADHOC) sims.remove(games[index].id)
         openSim(games[index])
         saveState()
     }
@@ -485,7 +509,7 @@ class ChessPickerActivity : Activity() {
             }
             box.setOnClickListener {
                 if (resetting) return@setOnClickListener
-                if (games.getOrNull(index)?.id != g.id) sims.remove(g.id)
+                if (g.id != ADHOC && games.getOrNull(index)?.id != g.id) sims.remove(g.id)
                 index = i
                 showingList = false
                 openSim(g)
@@ -571,18 +595,23 @@ class ChessPickerActivity : Activity() {
                     " to move. You play " + game.side + ". This replaces your current Ad-hoc board.")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Open board") { _, _ ->
-                    if (!busy && !explainBusy) openArchivePosition(fen, game.side)
+                    if (!busy && !explainBusy) {
+                        val continuation = (positions.length() - 1 downTo (i + 1)).map { j ->
+                            ForwardStep(positions.getJSONArray(j).getString(1), "Archive: " + labels[j])
+                        }
+                        openArchivePosition(fen, game.side, continuation)
+                    }
                 }
             dialog.show()
         }
     }
 
-    private fun openArchivePosition(fen: String, side: String) {
+    private fun openArchivePosition(fen: String, side: String, continuation: List<ForwardStep>) {
         games = listOf(Game(ADHOC, "Ad-hoc", side, 0, "—")) + games.filter { it.id != ADHOC }
         index = 0
         simMe = side
         simFen = fen
-        sims[ADHOC] = SimState(fen)
+        sims[ADHOC] = SimState(fen, forward = continuation.toMutableList())
         showingList = false
         lastPayload = null
         setCoachOutput("")
@@ -864,6 +893,7 @@ class ChessPickerActivity : Activity() {
                 val nextFen = r.optString("fen", r.optString("reply_fen"))
                 if (nextFen.isNotBlank() && nextFen != fenArg) {
                     sims[game.id]?.history?.add(fenArg)
+                    sims[game.id]?.forward?.clear()
                     simFen = nextFen
                     sims[game.id]?.fen = nextFen
                 }
@@ -954,6 +984,7 @@ class ChessPickerActivity : Activity() {
                 val nextFen = r.optString("fen")
                 if (nextFen.isNotBlank() && nextFen != fenBefore) {
                     sims[game.id]?.history?.add(fenBefore)
+                    sims[game.id]?.forward?.clear()
                     simFen = nextFen
                     sims[game.id]?.fen = nextFen
                 }
@@ -999,21 +1030,37 @@ class ChessPickerActivity : Activity() {
     }
 
     private fun backMove() {
-        val game = currentGame() ?: return
-        val bv = boardView ?: return
-        if (busy) return
-        val history = sims[game.id]?.history
-        if (history.isNullOrEmpty()) {
+        if (busy || explainBusy || boardView == null) return
+        val state = currentGame()?.let { sims[it.id] } ?: return
+        if (state.history.isEmpty()) {
             setStatus("Nothing to undo")
             return
         }
-        simFen = history.removeAt(history.size - 1)
-        sims[game.id]?.moves?.let { if (it.isNotEmpty()) it.removeAt(it.size - 1) }
-        sims[game.id]?.fen = simFen
+        val move = if (state.moves.isEmpty()) "" else state.moves.removeAt(state.moves.lastIndex)
+        state.forward.add(ForwardStep(simFen, move))
+        showHistoryPosition(state, state.history.removeAt(state.history.lastIndex), "Back")
+    }
+
+    private fun forwardMove() {
+        if (busy || explainBusy || boardView == null) return
+        val state = currentGame()?.let { sims[it.id] } ?: return
+        if (state.forward.isEmpty()) {
+            setStatus("No recorded move ahead")
+            return
+        }
+        val step = state.forward.removeAt(state.forward.lastIndex)
+        state.history.add(simFen)
+        state.moves.add(step.move)
+        showHistoryPosition(state, step.fen, step.move.ifBlank { "Forward" })
+    }
+
+    private fun showHistoryPosition(state: SimState, fen: String, label: String) {
+        simFen = fen
+        state.fen = fen
         setCoachOutput("")
         lastPayload = null
         showBoard()
-        setStatus(if (turnOf(simFen) == simMe) "Back \u00b7 your move" else "Back \u00b7 engine to move \u00b7 tap Next")
+        setStatus(label + " · " + turnOf(fen).replaceFirstChar { it.uppercase() } + " to move")
         saveState()
     }
 
@@ -1264,6 +1311,8 @@ class ChessPickerActivity : Activity() {
         val nextFen = r.optString("fen_after")
         if (nextFen.isNotBlank() && nextFen != fenBefore) {
             sims[gameId]?.history?.add(fenBefore)
+            sims[gameId]?.forward?.clear()
+            sims[gameId]?.moves?.add("LLM played " + r.optString("san"))
             simFen = nextFen
             sims[gameId]?.fen = nextFen
         }
