@@ -117,12 +117,20 @@ function makeNearbyRules(kind) {
     }); });
     return moves.length?moves:['pass'];
   }
+  function endCardTurn(draw) {
+    if(draw&&state.deck.length) state.hands[turn].push(state.deck.pop());
+    state.phase='play'; state.proofs=null; turn=other(turn);
+  }
+  function endIfNoClaims() {
+    if(cardMoves().length===1) endCardTurn(true);
+  }
   function cardAction(action) {
     var parts=action.split('-'), op=parts[0];
     if(op==='play') {
       var id=Number(parts[1]), i=Number(parts[2]), s=state.stones[i], h=state.hands[turn];
       h.splice(h.indexOf(id),1); s[turn].push(id); if(s[turn].length===3&&!s.first) s.first=turn;
       state.phase='claim'; state.passed=0; state.proofs=null; last=i;
+      endIfNoClaims();
     } else if(op==='claim') {
       var index=Number(parts[1]); state.stones[index].owner=turn; last=index; state.proofs=null;
       var count=0, consecutive=0;
@@ -130,15 +138,15 @@ function makeNearbyRules(kind) {
         if(state.stones[j].owner===turn) { count++; consecutive++; } else consecutive=0;
         if(count===5||consecutive===3) { win(); return; }
       }
+      endIfNoClaims();
     } else {
-      if(op==='done'&&state.deck.length) state.hands[turn].push(state.deck.pop());
       if(op==='pass') {
         // If the board is filled, allow unresolved winning formations to be claimed without a card.
         state.phase='claim'; state.proofs=null;
         if(cardMoves().length>1) { state.passed=0; return; }
         if(++state.passed===2) { finish='Draw · no playable cards or claimable stones'; return; }
       }
-      state.phase='play'; state.proofs=null; turn=other(turn);
+      endCardTurn(op==='done');
     }
   }
   function allowed() { return kind==='connect4'?drops():kind==='draughts'?draughtsMoves():cardMoves(); }

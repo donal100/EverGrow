@@ -89,11 +89,12 @@ class NearbyChessTest {
         assertNull(hand(g.state("both", "state")))
         assertEquals(hand(white), hand(g.state("both", "reveal", 0)))
         val card = hand(white)!!.first()
-        assertTrue(g.state("both", "move", 0, "play-$card-0").contains("\"phase\":\"claim\""))
-        val after = g.state("both", "move", 1, "done")
+        val after = g.state("both", "move", 0, "play-$card-0")
         assertTrue(after.contains("\"turn\":\"b\""))
+        assertTrue(after.contains("\"deckCount\":41"))
         assertNull(hand(after))
-        assertEquals(hand(black), hand(g.state("both", "reveal", 2)))
+        assertEquals(6, hand(g.state("w", "state"))?.size)
+        assertEquals(hand(black), hand(g.state("both", "reveal", 1)))
     }
 
 }
