@@ -3,6 +3,7 @@
   const q = s => document.querySelector(s), board=q('#board'), controls=q('#controls'), status=q('#status'), notice=q('#notice'), restart=q('#new');
   const titles={draughts:'English draughts',connect4:'Connect 4',schotten:'Schotten Totten'};
   const rules={draughts:'White moves first. Capture whenever possible, and finish any chain with the same piece. Men move and capture forward; kings can go both ways. Crowning ends your turn. Win by leaving your opponent with no legal move.',connect4:'Red goes first. Tap any square in a column to drop a disc. Four in a row, column, or diagonal wins.',schotten:'Play one card at a stone, claim any eligible stones, then draw to end your turn. Win three neighboring stones or any five. Formations, strongest first: color run, three of a kind, one color, run, sum. Ties go to higher total, then first to finish. An unfinished stone is claimable only if no unseen cards could beat you.'};
+  let stoneArt = null;
   const clans=['Red','Orange','Gold','Green','Blue','Purple'];
   let game, selected=null, offline=false, busy=false, ticket=0, hiddenTurn=false;
   const el=(tag,klass,text)=>{const e=document.createElement(tag);if(klass)e.className=klass;if(text!==undefined)e.textContent=text;return e;};
@@ -48,13 +49,23 @@
   function stones(){
     const own=game.side==='both'?game.turn:game.side, enemy=own==='w'?'b':'w';
     board.className='stones'; board.setAttribute('aria-label','Nine numbered stones');
+    if (stoneArt === null) {
+      stoneArt = 'loading';
+      const probe = new Image();
+      probe.onload = () => { stoneArt = 'photo'; render(); };
+      probe.onerror = () => { stoneArt = 'plain'; };
+      probe.src = 'stones.png';
+    }
     board.replaceChildren(...game.stones.map((s,i)=>{
       const stone=el('div','stone'+(s.owner===own?' own':s.owner?' enemy':''));
       const row=(side)=>{const a=el('div','row'); a.setAttribute('aria-label',player(side)+' cards');for(let j=0;j<3;j++)a.append(card(s[side][j]));return a;};
       const action=game.phase==='claim'?'claim-'+i:'play-'+selected+'-'+i;
       const legal=!offline&&!hiddenTurn&&game.legal.includes(action);
       const label=s.owner?(i+1)+' · '+player(s.owner):(legal&&game.phase==='claim'?'Claim ':'Stone ')+(i+1);
-      const b=btn(label,()=>send('move',action),legal?'available':'');
+      const b=btn('',()=>send('move',action),'stone-button tile-'+i+(legal?' available':''));
+      if(stoneArt==='photo') b.classList.add('official-tile');
+      b.append(el('span','stone-label',s.owner?(i+1)+' · '+player(s.owner):(legal&&game.phase==='claim'?'Claim ':'')+(i+1)));
+      b.setAttribute('aria-label', label);
       b.disabled=!legal;
       stone.append(row(enemy),b,row(own)); return stone;
     }));
@@ -76,6 +87,7 @@
   function render(){
     if(!game)return;
     const schotten=game.kind==='schotten';
+    document.body.classList.toggle('schotten',schotten);
     hiddenTurn=schotten&&game.side==='both'&&!game.hand;
     q('#title').textContent=titles[game.kind]; q('#rules').textContent=rules[game.kind];
     const who=game.side==='both'?'':'You’re '+player(game.side)+' · ';

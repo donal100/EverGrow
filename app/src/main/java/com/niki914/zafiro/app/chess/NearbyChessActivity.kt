@@ -112,7 +112,16 @@ class NearbyChessActivity : Activity() {
         thread(name = "nearby-chess-setup") {
             runCatching {
                 val isChess = selected == NearbyTitle.CHESS
-                val game = NearbyGame(asset(if (isChess) "chess.js" else "games.js"), selected)
+                // Optional personal artwork stays on the host, outside source and APKs.
+                val stones = if (selected == NearbyTitle.SCHOTTEN) runCatching {
+                    val sprite = java.io.File(filesDir, "downloads/schotten-stones.png")
+                    if (sprite.length() in 24L..1_048_576L) sprite.readBytes().takeIf { bytes ->
+                        bytes.size in 24..1_048_576 && bytes.copyOfRange(0, 8).contentEquals(
+                            byteArrayOf(-119, 80, 78, 71, 13, 10, 26, 10)
+                        )
+                    } else null
+                }.getOrNull() else null
+                val game = NearbyGame(asset(if (isChess) "chess.js" else "games.js"), selected, stones)
                 val pages = mapOf(
                     "" to ("text/html" to asset(if (isChess) "index.html" else "games.html")),
                     "board.js" to ("text/javascript" to asset(if (isChess) "board.js" else "games-ui.js")),

@@ -15,7 +15,9 @@ internal enum class NearbyTitle(val key: String, val title: String) {
     CONNECT4("connect4", "Connect 4"), SCHOTTEN("schotten", "Schotten Totten"),
 }
 
-internal class NearbyGame(source: String, val title: NearbyTitle = NearbyTitle.CHESS) {
+internal class NearbyGame(
+    source: String, val title: NearbyTitle = NearbyTitle.CHESS, val stoneSprite: ByteArray? = null,
+) {
     val white = UUID.randomUUID().toString()
     val black = UUID.randomUUID().toString()
     val together = UUID.randomUUID().toString()
@@ -103,11 +105,13 @@ internal class NearbyChessServer(
     val origin get() = "http://$address:$listeningPort"
     fun link(token: String) = "$origin/$token/"
     private fun reply(status: Response.Status, mime: String, data: String): Response =
-        newFixedLengthResponse(status, mime, data).apply {
+        secure(newFixedLengthResponse(status, mime, data))
+
+    private fun secure(response: Response): Response = response.apply {
             addHeader("Cache-Control", "no-store")
             addHeader("Referrer-Policy", "no-referrer")
             addHeader("X-Content-Type-Options", "nosniff")
-            addHeader("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+            addHeader("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
             closeConnection(true)
         }
     override fun serve(session: IHTTPSession): Response {
@@ -123,6 +127,10 @@ internal class NearbyChessServer(
         }
         val route = parts[2]
         if (session.method == Method.GET) {
+            if (route == "stones.png") {
+                val png = game.stoneSprite ?: return missing()
+                return secure(newFixedLengthResponse(Response.Status.OK, "image/png", png.inputStream(), png.size.toLong()))
+            }
             if (route == "state") return reply(Response.Status.OK, "application/json", game.state(side, "state"))
             val (mime, body) = assets[route] ?: return missing()
             return reply(Response.Status.OK, mime, body)
