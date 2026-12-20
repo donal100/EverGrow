@@ -10,7 +10,12 @@ import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 
-internal class NearbyGame(source: String) {
+internal enum class NearbyTitle(val key: String, val title: String) {
+    CHESS("chess", "Chess"), DRAUGHTS("draughts", "English draughts"),
+    CONNECT4("connect4", "Connect 4"), SCHOTTEN("schotten", "Schotten Totten"),
+}
+
+internal class NearbyGame(source: String, val title: NearbyTitle = NearbyTitle.CHESS) {
     val white = UUID.randomUUID().toString()
     val black = UUID.randomUUID().toString()
     val together = UUID.randomUUID().toString()
@@ -22,7 +27,9 @@ internal class NearbyGame(source: String) {
             cx.optimizationLevel = -1
             scope = cx.initSafeStandardObjects()
             cx.evaluateString(scope, source, "chess.js", 1, null)
-            dispatch = cx.evaluateString(scope, """
+            dispatch = if (title != NearbyTitle.CHESS) {
+                cx.evaluateString(scope, "makeNearbyRules('${title.key}')", "nearby-game", 1, null) as Function
+            } else cx.evaluateString(scope, """
                 (function () {
                   var board = new Chess(), rev = 0, last = null;
                   return function (side, op, expected, uci) {
@@ -92,6 +99,7 @@ internal class NearbyChessServer(
             }
         })
     }
+    private val MOVE = Regex("[a-z0-9-]{1,16}")
     val origin get() = "http://$address:$listeningPort"
     fun link(token: String) = "$origin/$token/"
     private fun reply(status: Response.Status, mime: String, data: String): Response =
@@ -119,14 +127,20 @@ internal class NearbyChessServer(
             val (mime, body) = assets[route] ?: return missing()
             return reply(Response.Status.OK, mime, body)
         }
-        if (session.method != Method.POST || (route != "move" && (route != "new" || side == "b"))) return missing()
+        val canMutate = when (route) {
+            "move" -> true
+            "new" -> side != "b"
+            "reveal" -> side == "both" && game.title == NearbyTitle.SCHOTTEN
+            else -> false
+        }
+        if (session.method != Method.POST || !canMutate) return missing()
         if (session.headers["x-nearby-chess"] != "1" || session.headers.containsKey("transfer-encoding") ||
             session.headers["content-length"] !in listOf(null, "0") ||
             session.headers["origin"]?.let { it != origin } == true) return missing()
         val args = session.parameters
         val rev = args["rev"]?.singleOrNull()?.toIntOrNull()?.takeIf { it >= 0 } ?: return missing()
         val move = args["uci"]?.singleOrNull().orEmpty()
-        if (route == "move" && !Regex("[a-h][1-8][a-h][1-8][qrbn]?").matches(move)) return missing()
+        if (route == "move" && !MOVE.matches(move)) return missing()
         return reply(Response.Status.OK, "application/json", game.state(side, route, rev, move))
     }
 }

@@ -53,4 +53,47 @@ class NearbyChessTest {
             assertTrue(request(w+"state").second.contains("\"last\":\"c7c5\""))
         } finally { guest.stop(); host.stop() }
     }
+
+    private fun rules(title: NearbyTitle) = NearbyGame(checkNotNull(javaClass.getResource("/games.js")).readText(), title)
+
+    @Test fun connectFourRecognizesFourDirections() {
+        val games = listOf(
+            listOf(0,0,1,1,2,2,3), listOf(0,1,0,1,0,1,0),
+            listOf(0,1,1,2,5,2,2,3,5,3,6,3,3), listOf(6,5,5,4,1,4,4,3,1,3,0,3,3),
+        )
+        games.forEach { moves ->
+            val g = rules(NearbyTitle.CONNECT4)
+            val states = moves.mapIndexed { rev, column -> g.state(if (rev % 2 == 0) "w" else "b", "move", rev, column.toString()) }
+            assertTrue(states.all { it.contains("\"error\":null") })
+            assertTrue(states.last().contains("\"result\":\"Red wins\""))
+        }
+    }
+
+    @Test fun draughtsRequiresCaptures() {
+        val g = rules(NearbyTitle.DRAUGHTS)
+        g.state("w", "move", 0, "42-35")
+        g.state("b", "move", 1, "21-28")
+        assertTrue(g.state("w", "state").contains("\"legal\":[\"35-21\"]"))
+        assertTrue(g.state("w", "move", 2, "35-26").contains("Illegal move"))
+        assertTrue(g.state("w", "move", 2, "35-21").contains("\"last\":[35,21]"))
+    }
+
+    @Test fun schottenOnlyReturnsTheRequestingPlayersHand() {
+        val g = rules(NearbyTitle.SCHOTTEN)
+        fun hand(json: String) = Regex("\"hand\":\\[([^]]*)]").find(json)?.groupValues?.get(1)?.split(',')
+        val white = g.state("w", "state")
+        val black = g.state("b", "state")
+        assertEquals(6, hand(white)?.size)
+        assertEquals(6, hand(black)?.size)
+        assertTrue(hand(white)!!.intersect(hand(black)!!.toSet()).isEmpty())
+        assertNull(hand(g.state("both", "state")))
+        assertEquals(hand(white), hand(g.state("both", "reveal", 0)))
+        val card = hand(white)!!.first()
+        assertTrue(g.state("both", "move", 0, "play-$card-0").contains("\"phase\":\"claim\""))
+        val after = g.state("both", "move", 1, "done")
+        assertTrue(after.contains("\"turn\":\"b\""))
+        assertNull(hand(after))
+        assertEquals(hand(black), hand(g.state("both", "reveal", 2)))
+    }
+
 }

@@ -34,6 +34,11 @@ class PermissionEntryGuardTest {
             AllowRule("permission/TargetStatus.kt", ""),
             AllowRule("permission/ShizukuHandler.kt", "Shizuku.checkSelfPermission"),
         ),
+        // A local-only Wi-Fi hotspot needs user consent scoped to this Activity.
+        // This is an Android runtime dialog, not a shell grant or agent permission.
+        "requestPermissions(" to listOf(
+            AllowRule("chess/NearbyChessActivity.kt", "else requestPermissions(permissions, 61)"),
+        ),
         // Manifest 里声明的权限名（弹窗权限名现在全在 business:permission 的 PermissionSpec）
         "POST_NOTIFICATIONS" to listOf(
             AllowRule("AndroidManifest.xml", ""),
@@ -61,7 +66,6 @@ class PermissionEntryGuardTest {
 
     /** 允许名单之外的任何命中都算私调。扫描范围：全仓 main 源码（build/ 与测试除外）。 */
     private val privateCallPatterns = allowlist.keys +
-            "requestPermissions(" +
             "Runtime.getRuntime().exec(" +
             "Settings.Secure.putString" +
             "Shell.getShell(" +

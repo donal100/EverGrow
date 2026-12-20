@@ -21,6 +21,8 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.Spinner
+import android.widget.ArrayAdapter
 import android.widget.TextView
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
@@ -32,6 +34,8 @@ class NearbyChessActivity : Activity() {
     private val ui = Handler(Looper.getMainLooper())
     private lateinit var root: LinearLayout
     private lateinit var info: TextView
+    private lateinit var games: Spinner
+    private var titleChoice = NearbyTitle.CHESS
     private lateinit var share: Button
     private lateinit var nearby: Button
     private lateinit var samePhone: Button
@@ -50,8 +54,14 @@ class NearbyChessActivity : Activity() {
         // The live game and hotspot belong to this Activity, not to a background service.
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         setContentView(root)
-        info = TextView(this).apply { setPadding(dp(12), dp(10), dp(12), dp(4)); text = "Offline chess · no account or internet" }
+        info = TextView(this).apply { setPadding(dp(12), dp(10), dp(12), dp(4)); text = "Nearby Games · no account or internet" }
         root.addView(info)
+        games = Spinner(this).apply {
+            adapter = ArrayAdapter(this@NearbyChessActivity, android.R.layout.simple_spinner_dropdown_item,
+                NearbyTitle.entries.map { it.title })
+            contentDescription = "Choose a game"
+        }
+        root.addView(games)
         nearby = button("Host nearby game") { requestHotspotPermission() }
         samePhone = button("Pass and play on this phone") { startGame(false) }
         share = button("Invite player · Wi-Fi and game QR codes") { showInvite() }
@@ -92,17 +102,21 @@ class NearbyChessActivity : Activity() {
     private fun startGame(remote: Boolean) {
         if (started || disposed) return
         started = true
+        titleChoice = NearbyTitle.entries[games.selectedItemPosition.coerceAtLeast(0)]
+        val selected = titleChoice
+        games.visibility = android.view.View.GONE
         failed = false
         nearby.visibility = android.view.View.GONE
         samePhone.visibility = android.view.View.GONE
         info.text = if (remote) "Starting local Wi-Fi…" else "Starting pass and play…"
         thread(name = "nearby-chess-setup") {
             runCatching {
-                val game = NearbyGame(asset("chess.js"))
+                val isChess = selected == NearbyTitle.CHESS
+                val game = NearbyGame(asset(if (isChess) "chess.js" else "games.js"), selected)
                 val pages = mapOf(
-                    "" to ("text/html" to asset("index.html")),
-                    "board.js" to ("text/javascript" to asset("board.js")),
-                    "board.css" to ("text/css" to asset("board.css")),
+                    "" to ("text/html" to asset(if (isChess) "index.html" else "games.html")),
+                    "board.js" to ("text/javascript" to asset(if (isChess) "board.js" else "games-ui.js")),
+                    "board.css" to ("text/css" to asset(if (isChess) "board.css" else "games.css")),
                 )
                 val server = openServer("127.0.0.1", game, false, pages)
                 val before = if (remote) wifiAddresses() else emptySet()
@@ -112,7 +126,7 @@ class NearbyChessActivity : Activity() {
                     if (remote) startWifi(before, game, pages)
                     else { info.text = "Pass and play · take turns on this phone"; web.loadUrl(server.link(game.together)) }
                 }
-            }.onFailure { ui.post { if (!disposed) fail("Couldn’t start the local chess board.") } }
+            }.onFailure { ui.post { if (!disposed) fail("Couldn’t start the local game.") } }
         }
     }
 
@@ -156,7 +170,7 @@ class NearbyChessActivity : Activity() {
                             lan = server
                             guestLink = server.link(game.black)
                             share.visibility = android.view.View.VISIBLE
-                            info.text = "You’re White · guest is Black · keep this screen open"
+                            info.text = "${game.title.title} · keep this screen open"
                             web.loadUrl(local!!.link(game.white))
                             showInvite()
                         }
@@ -220,6 +234,7 @@ class NearbyChessActivity : Activity() {
         web.loadUrl("about:blank")
         started = false
         info.text = message
+        games.visibility = android.view.View.VISIBLE
         nearby.visibility = android.view.View.VISIBLE
         samePhone.visibility = android.view.View.VISIBLE
         share.visibility = android.view.View.GONE

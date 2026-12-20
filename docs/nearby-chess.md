@@ -1,7 +1,10 @@
-# Nearby Chess
+# Nearby Games
 
-In the Chess picker tap **Nearby → Host nearby game**. On the guest phone, join the Wi-Fi shown in the first QR (or Settings), stay connected even if there is no internet, then open the board with the second QR. The host plays White. Keep the host screen open; leaving that Activity ends the game. **Pass and play** works without Wi-Fi permission.
+In the chess picker tap **Nearby**, choose a game, then select **Host nearby game**. The guest first joins your local-only Wi-Fi, then scans the second QR to open the game in their browser. Keep the host screen open. **Pass and play** uses the same board on one phone without Wi-Fi permissions.
 
-Before a flight: test with both phones in airplane mode and re-enable Wi-Fi, if permitted. Verify the host can start a local-only hotspot, the guest stays connected without internet, both colors can play, the guest can reload, and closing the host shuts down the network. Test on Android Chrome and iPhone Safari separately.
+- **Chess:** chess.js 0.10.3 (BSD-2-Clause, see bundled LICENSE).
+- **English draughts (8×8):** forced captures, multi-jumps, crowning ends the turn, and automatic draw detection.
+- **Connect 4:** standard 7×6 gravity board.
+- **Schotten Totten:** base game, no tactics cards. Each player sees only their own hand; on a shared phone, the next hand is concealed until they reveal it. Early claims use only already-played cards as evidence. When no card can be placed, the game still lets players resolve claimable stones. Original interface; no publisher artwork.
 
-All assets are bundled. The host validates moves with chess.js 0.10.3 (BSD-2-Clause, see bundled LICENSE), running locally in Rhino. No cloud service or public Wi-Fi is required. The session is temporary and is not a rated FIDE tournament (repetition and 50-move draws are automatic).
+Rules are enforced on the host. Board assets are bundled; no cloud, account, or internet connection is needed. Sessions are temporary. Always test your device pair on the ground before relying on it in flight.
