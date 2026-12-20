@@ -3,6 +3,9 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" android:usesPermissionFlags="neverForLocation" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
@@ -228,6 +231,12 @@
         <!-- 棋盘小组件：agent 把引擎连线写进 filesDir/chess/line.json，
              这里按 RemoteViews 画出来，点一下走一步。 -->
         <!-- 选择要分析的对局：只列「轮到你走」的每日棋局，点一下就跑分析并刷新小组件。 -->
+        <activity
+            android:name=".chess.NearbyChessActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:label="Nearby Chess" />
+
         <activity
             android:name=".chess.ChessPickerActivity"
             android:exported="false"

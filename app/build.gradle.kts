@@ -12,6 +12,7 @@ ksp {
 }
 
 android {
+    sourceSets.getByName("test").resources.srcDir("src/main/assets/nearby-chess")
     namespace = "com.niki914.zafiro.app"
     compileSdk = 37
 
@@ -88,6 +89,9 @@ android {
 }
 
 dependencies {
+    implementation("org.mozilla:rhino:1.7.15")
+    implementation("org.nanohttpd:nanohttpd:2.3.1")
+    implementation("com.google.zxing:core:3.5.3")
     implementation(project(":agent-runtime"))
     implementation(project(":business:permission"))
     implementation(project(":business:files"))

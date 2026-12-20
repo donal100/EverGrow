@@ -119,6 +119,7 @@ class ChessPickerActivity : Activity() {
         header.addView(headerTitle, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         header.addView(button("\u25b6") { switchGame(1) })
         header.addView(button("\u27f3") { reloadGames() })
+        header.addView(button("Nearby") { startActivity(android.content.Intent(this, NearbyChessActivity::class.java)) })
         root.addView(header)
 
         holder = FrameLayout(this)
