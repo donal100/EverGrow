@@ -75,13 +75,21 @@ class ChessPickerActivity : Activity() {
 
     private data class ForwardStep(val fen: String, val move: String)
 
+    private data class ReplayAnchor(val historySize: Int, val moveCount: Int)
+
     private class SimState(
         var fen: String,
         val history: MutableList<String> = ArrayList(),
         /** "you played e4", "opponent played Bf6", "engine replied Nh4" */
         val moves: MutableList<String> = ArrayList(),
         val forward: MutableList<ForwardStep> = ArrayList(),
-    )
+        var replayAnchor: ReplayAnchor? = null,
+    ) {
+        fun discardForward() {
+            forward.clear()
+            replayAnchor = null
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -303,6 +311,10 @@ class ChessPickerActivity : Activity() {
                     put("move", step.move)
                 })
                 put("forward", forward)
+                st.replayAnchor?.let {
+                    put("replayHistorySize", it.historySize)
+                    put("replayMoveCount", it.moveCount)
+                }
             })
             o.put("sims", simsObj)
             stateFile.parentFile?.mkdirs()
@@ -352,7 +364,12 @@ class ChessPickerActivity : Activity() {
                     val fen = step.optString("fen")
                     if (fen.isNotBlank()) forward.add(ForwardStep(fen, step.optString("move")))
                 }
-                sims[id] = SimState(s.optString("fen"), hist, log, forward)
+                val historySize = s.optInt("replayHistorySize", -1)
+                val moveCount = s.optInt("replayMoveCount", -1)
+                val anchor = if (historySize in hist.indices && moveCount in 0..log.size &&
+                    forward.lastOrNull()?.move?.startsWith("Archive: ") == true
+                ) ReplayAnchor(historySize, moveCount) else null
+                sims[id] = SimState(s.optString("fen"), hist, log, forward, anchor)
             }
             statusView.text = "" // rebuilt by openSim: never come back to an old error
             setCoachOutput(o.optString("coach"), o.optString("coachModel"))
@@ -383,13 +400,12 @@ class ChessPickerActivity : Activity() {
             }
             ui.post {
                 when {
-                    loaded == null -> setStatus("Couldn't reach chess.com")
-                    loaded.isEmpty() -> {
-                        games = emptyList()
-                        headerTitle.text = "No games waiting on you"
-                        holder.removeAllViews()
-                        boardView = null
-                        setStatus("Nothing to play \u2014 \u27f3 retries")
+                    loaded.isNullOrEmpty() -> {
+                        if (boardView == null) {
+                            showingList = true
+                            renderList()
+                        }
+                        setStatus(if (loaded == null) "Couldn't reach chess.com" else "No games waiting on you")
                     }
                     else -> {
                         known.addAll(loaded.map { it.opponent })
@@ -480,8 +496,8 @@ class ChessPickerActivity : Activity() {
     }
 
     private fun toggleList() {
-        if (games.isEmpty()) return
-        showingList = !showingList
+        if (busy || explainBusy || resetting) return
+        showingList = games.isEmpty() || !showingList
         if (showingList) renderList() else currentGame()?.let { openSim(it) }
     }
 
@@ -539,7 +555,7 @@ class ChessPickerActivity : Activity() {
         column.addView(archive)
 
         holder.addView(ScrollView(this).apply { addView(column) })
-        headerTitle.text = "Games \u00b7 tap to go back"
+        headerTitle.text = if (games.isEmpty()) "Games" else "Games \u00b7 tap to go back"
     }
 
     private data class ArchiveGame(val title: String, val pgn: String, val side: String)
@@ -783,45 +799,28 @@ class ChessPickerActivity : Activity() {
         bv.invalidate()
     }
 
-    /** Wipes everything this screen keeps on disk: sessions, the evaluation cache and the widget line. */
+    /** Cached engine evaluations and the widget line are separate from the saved picker session. */
     private fun confirmClearCache() {
-        android.app.AlertDialog.Builder(this)
-            .setTitle("Clear cached chess data?")
-            .setMessage("Removes the saved session, the engine's evaluation cache and the board on the widget. " +
-                    "Your games on chess.com are untouched.")
+        if (busy || explainBusy || resetting) return
+        AlertDialog.Builder(this)
+            .setTitle("Clear chess cache?")
+            .setMessage("Clears cached engine evaluations and the widget line. Your board and replay are kept.")
             .setPositiveButton("Clear") { _, _ -> clearCache() }
             .setNegativeButton("Cancel", null)
             .show()
     }
 
     private fun clearCache() {
-        var removed = 0
         val dir = File(filesDir, "chess")
-        val keep = setOf("picker_state.json", "eval_cache.json", "line.json")
-        try {
-            dir.listFiles()?.forEach { f ->
-                if (f.isFile && (f.name in keep || f.name.endsWith(".json"))) {
-                    if (f.delete()) removed++
-                }
-            }
-        } catch (_: Throwable) {
+        val files = listOf("eval_cache.json", "line.json").map { File(dir, it) }
+        val failed = files.filter { it.exists() }.map { runCatching { it.delete() }.getOrDefault(false) }.any { !it }
+        if (boardView == null) {
+            showingList = true
+            renderList()
         }
-        sims.clear()
-        games = emptyList()
-        index = 0
-        simFen = ""
-        simMe = "white"
-        showingList = false
-        boardView = null
-        holder.removeAllViews()
-        setCoachOutput("")
-        askInput.setText("")
-        headerTitle.text = "Cleared"
-        setStatus("Cache cleared \u00b7 " + removed + " files removed \u00b7 \u27f3 reloads your games")
-        try {
-            ChessWidgetProvider.refresh(this)
-        } catch (_: Throwable) {
-        }
+        setStatus(if (failed) "Some chess cache files could not be cleared" else "Chess cache cleared")
+        saveState()
+        runCatching { ChessWidgetProvider.refresh(this) }
     }
 
     private fun resetSim(game: Game) {
@@ -894,7 +893,7 @@ class ChessPickerActivity : Activity() {
                 val nextFen = r.optString("fen", r.optString("reply_fen"))
                 if (nextFen.isNotBlank() && nextFen != fenArg) {
                     sims[game.id]?.history?.add(fenArg)
-                    sims[game.id]?.forward?.clear()
+                    sims[game.id]?.discardForward()
                     simFen = nextFen
                     sims[game.id]?.fen = nextFen
                 }
@@ -984,8 +983,16 @@ class ChessPickerActivity : Activity() {
                 val fenBefore = simFen
                 val nextFen = r.optString("fen")
                 if (nextFen.isNotBlank() && nextFen != fenBefore) {
-                    sims[game.id]?.history?.add(fenBefore)
-                    sims[game.id]?.forward?.clear()
+                    sims[game.id]?.let { state ->
+                        if (state.forward.lastOrNull()?.move?.startsWith("Archive: ") == true) {
+                            if (state.replayAnchor == null) {
+                                state.replayAnchor = ReplayAnchor(state.history.size, state.moves.size)
+                            }
+                        } else {
+                            state.discardForward()
+                        }
+                        state.history.add(fenBefore)
+                    }
                     simFen = nextFen
                     sims[game.id]?.fen = nextFen
                 }
@@ -1037,9 +1044,16 @@ class ChessPickerActivity : Activity() {
             setStatus("Nothing to undo")
             return
         }
-        val move = if (state.moves.isEmpty()) "" else state.moves.removeAt(state.moves.lastIndex)
-        state.forward.add(ForwardStep(simFen, move))
-        showHistoryPosition(state, state.history.removeAt(state.history.lastIndex), "Back")
+        val fen = state.history.removeAt(state.history.lastIndex)
+        val anchor = state.replayAnchor
+        if (anchor != null) {
+            if (state.moves.size > anchor.moveCount) state.moves.removeAt(state.moves.lastIndex)
+            if (state.history.size == anchor.historySize) state.replayAnchor = null
+        } else {
+            val move = if (state.moves.isEmpty()) "" else state.moves.removeAt(state.moves.lastIndex)
+            state.forward.add(ForwardStep(simFen, move))
+        }
+        showHistoryPosition(state, fen, "Back")
     }
 
     private fun forwardMove() {
@@ -1049,8 +1063,15 @@ class ChessPickerActivity : Activity() {
             setStatus("No recorded move ahead")
             return
         }
+        val replayFrom = state.replayAnchor?.let { anchor ->
+            val fen = state.history[anchor.historySize]
+            state.history.subList(anchor.historySize, state.history.size).clear()
+            state.moves.subList(anchor.moveCount, state.moves.size).clear()
+            state.replayAnchor = null
+            fen
+        } ?: simFen
         val step = state.forward.removeAt(state.forward.lastIndex)
-        state.history.add(simFen)
+        state.history.add(replayFrom)
         state.moves.add(step.move)
         showHistoryPosition(state, step.fen, step.move.ifBlank { "Forward" })
     }
@@ -1312,7 +1333,7 @@ class ChessPickerActivity : Activity() {
         val nextFen = r.optString("fen_after")
         if (nextFen.isNotBlank() && nextFen != fenBefore) {
             sims[gameId]?.history?.add(fenBefore)
-            sims[gameId]?.forward?.clear()
+            sims[gameId]?.discardForward()
             sims[gameId]?.moves?.add("LLM played " + r.optString("san"))
             simFen = nextFen
             sims[gameId]?.fen = nextFen
